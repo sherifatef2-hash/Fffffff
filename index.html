@@ -1,0 +1,2826 @@
+html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بابا علي | نظام المنيو الرقمي والطلبات (POS)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #e4e9ee;
+      --bg-panel: #f8fafc;
+      --header-bg: #1a2230;
+      --header-border: #334155;
+
+      /* POS Green Category Tiles */
+      --green-light: #4caf50;
+      --green-dark: #2e7d32;
+      --green-border: #1b5e20;
+
+      /* POS Product Card & Maroon Size Buttons */
+      --card-header: #d7ccc8;
+      --card-header-light: #efebe9;
+      --card-border: #bcaaa4;
+      --maroon-top: #5d0000;
+      --maroon-bottom: #3e0000;
+      --maroon-border: #250000;
+
+      /* POS Receipt Table */
+      --receipt-header: #e2c856;
+      --receipt-header-border: #b89b2d;
+      --gold-accent: #f59e0b;
+      --danger: #dc2626;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 76px; /* Space for mobile sticky bar */
+    }
+
+    @media (min-width: 992px) {
+      body {
+        padding-bottom: 0;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* ================= TOP HEADER BAR ================= */
+    .pos-header {
+      background: linear-gradient(180deg, #243044 0%, #17202e 100%);
+      color: #fff;
+      border-bottom: 3px solid var(--gold-accent);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #3b2416 0%, #1c0f08 100%);
+      border: 2px solid #f59e0b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 11px;
+      line-height: 1.1;
+      color: #fbbf24;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+
+    .brand-info h1 {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fbbf24;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .store-status-pill {
+      font-size: 11px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .store-status-pill.open {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .store-status-pill.closed {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .order-type-group {
+      display: flex;
+      background: #0f172a;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      gap: 4px;
+    }
+
+    .order-type-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .order-type-btn.active {
+      background: linear-gradient(180deg, #4caf50 0%, #2e7d32 100%);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pos-clock {
+      background: #0b1120;
+      border: 1px solid #334155;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .pos-clock .time {
+      font-size: 13px;
+      font-weight: 800;
+      color: #4ade80;
+      direction: ltr;
+    }
+
+    .pos-clock .date {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+
+    .admin-trigger-btn {
+      background: #334155;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s;
+    }
+
+    .admin-trigger-btn:hover {
+      background: #475569;
+      color: #fff;
+    }
+
+    /* ================= MAIN WORKSPACE LAYOUT ================= */
+    .pos-workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 10px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 992px) {
+      .pos-workspace {
+        grid-template-columns: 1.55fr 1fr;
+        flex: 1;
+        overflow: hidden;
+        padding: 10px 14px;
+      }
+    }
+
+    /* ================= RIGHT PANEL: CATEGORIES & MENU GRID ================= */
+    .menu-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    @media (min-width: 992px) {
+      .menu-panel {
+        height: 100%;
+        overflow: hidden;
+      }
+    }
+
+    .category-box {
+      background: #d9dfe6;
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      padding: 8px;
+      box-shadow: inset 0 1px 0 #fff;
+    }
+
+    .category-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .category-title-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 280px;
+      min-width: 170px;
+    }
+
+    .search-input-wrap input {
+      width: 100%;
+      padding: 5px 30px 5px 10px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #fff;
+      outline: none;
+    }
+
+    .search-input-wrap input:focus {
+      border-color: var(--green-dark);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    /* Green POS Action Tiles */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .category-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+    }
+
+    .cat-tile {
+      background: linear-gradient(180deg, var(--green-light) 0%, var(--green-dark) 100%);
+      color: #fff;
+      border: 1.5px solid var(--green-border);
+      border-radius: 5px;
+      padding: 8px 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--green-border), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s;
+      line-height: 1.25;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .cat-tile:hover {
+      filter: brightness(1.06);
+    }
+
+    .cat-tile:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--green-border);
+    }
+
+    .cat-tile.active {
+      background: linear-gradient(180deg, #1b5e20 0%, #0d3b10 100%);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45), inset 0 2px 4px rgba(0,0,0,0.4);
+      color: #fef08a;
+    }
+
+    /* Products Grid */
+    .products-container {
+      background: #cfd6de;
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      padding: 10px;
+      flex: 1;
+    }
+
+    @media (min-width: 992px) {
+      .products-container {
+        overflow-y: auto;
+      }
+    }
+
+    .active-cat-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px dashed #94a3b8;
+    }
+
+    .active-cat-banner h2 {
+      font-size: 16px;
+      font-weight: 900;
+      color: #1e293b;
+    }
+
+    .active-cat-count {
+      font-size: 12px;
+      font-weight: 700;
+      background: #334155;
+      color: #fff;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 9px;
+    }
+
+    @media (max-width: 520px) {
+      .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 7px;
+      }
+    }
+
+    /* Product & Size Tile (POS Card Style) */
+    .product-card {
+      background: #f5f0ec;
+      border: 2px solid var(--card-border);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+      position: relative;
+      transition: transform 0.12s;
+    }
+
+    .product-card.unavailable {
+      opacity: 0.62;
+    }
+
+    .product-card-header {
+      background: linear-gradient(180deg, var(--card-header-light) 0%, var(--card-header) 100%);
+      padding: 7px 6px;
+      text-align: center;
+      border-bottom: 1.5px solid #a1887f;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 52px;
+    }
+
+    .product-name {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #211510;
+      line-height: 1.25;
+    }
+
+    .product-desc {
+      font-size: 10.5px;
+      color: #5d4037;
+      margin-top: 2px;
+      line-height: 1.25;
+      font-weight: 600;
+    }
+
+    .product-actions-row {
+      display: flex;
+      gap: 4px;
+      padding: 5px;
+      background: #e6ded9;
+    }
+
+    .size-btn {
+      flex: 1;
+      background: linear-gradient(180deg, var(--maroon-top) 0%, var(--maroon-bottom) 100%);
+      color: #fff;
+      border: 1.5px solid var(--maroon-border);
+      border-radius: 4px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 0 var(--maroon-border), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s;
+      min-height: 42px;
+    }
+
+    .size-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #7a0000 0%, #4d0000 100%);
+    }
+
+    .size-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 var(--maroon-border);
+    }
+
+    .size-btn:disabled {
+      cursor: not-allowed;
+      background: #64748b;
+      border-color: #475569;
+      box-shadow: none;
+    }
+
+    .size-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde68a;
+      line-height: 1.1;
+    }
+
+    .size-price {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.2;
+      direction: ltr;
+    }
+
+    .card-note-btn {
+      background: #d7ccc8;
+      border: 1px solid #a1887f;
+      color: #3e2723;
+      border-radius: 4px;
+      padding: 0 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .card-note-btn:hover {
+      background: #bcaaa4;
+    }
+
+    .unavailable-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      z-index: 2;
+    }
+
+    /* ================= LEFT PANEL: LIVE POS RECEIPT & CHECKOUT ================= */
+    .receipt-panel {
+      background: #f1f5f9;
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    @media (min-width: 992px) {
+      .receipt-panel {
+        height: 100%;
+      }
+    }
+
+    @media (max-width: 991px) {
+      .receipt-panel {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        border-radius: 0;
+        border: none;
+        transform: translateY(105%);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .receipt-panel.mobile-open {
+        transform: translateY(0);
+      }
+    }
+
+    .receipt-topbar {
+      background: #1e293b;
+      color: #fff;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold-accent);
+    }
+
+    .receipt-topbar-title {
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .receipt-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .void-all-btn {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mobile-close-receipt {
+      display: none;
+      background: #475569;
+      color: #fff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    @media (max-width: 991px) {
+      .mobile-close-receipt {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+    }
+
+    .receipt-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      gap: 8px;
+    }
+
+    /* POS Receipt Table */
+    .receipt-table-wrap {
+      background: #fff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 5px;
+      overflow-x: auto;
+      min-height: 155px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .receipt-table thead th {
+      background: linear-gradient(180deg, #eed568 0%, var(--receipt-header) 100%);
+      color: #1e293b;
+      font-weight: 900;
+      padding: 6px 4px;
+      border: 1px solid var(--receipt-header-border);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      white-space: nowrap;
+    }
+
+    .receipt-table tbody td {
+      padding: 5px 4px;
+      border: 1px solid #cbd5e1;
+      vertical-align: middle;
+      font-weight: 700;
+    }
+
+    .receipt-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      padding: 2px;
+    }
+
+    .qty-btn {
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 3px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .qty-btn.plus { background: #16a34a; }
+    .qty-btn.minus { background: #dc2626; }
+
+    .qty-val {
+      min-width: 18px;
+      font-weight: 900;
+      font-size: 12.5px;
+    }
+
+    .row-note-btn {
+      background: #f1f5f9;
+      border: 1px dashed #94a3b8;
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-size: 10.5px;
+      color: #334155;
+      cursor: pointer;
+      max-width: 82px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    .row-note-btn.has-note {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #92400e;
+    }
+
+    .void-row-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .empty-cart-msg {
+      padding: 32px 12px;
+      text-align: center;
+      color: #64748b;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* Financial Summary Box */
+    .financial-summary {
+      background: #fff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 12px;
+    }
+
+    .fin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .fin-row label {
+      color: #475569;
+    }
+
+    .fin-row .val {
+      color: #0f172a;
+      direction: ltr;
+    }
+
+    .fin-row.net-total {
+      grid-column: 1 / -1;
+      background: #0f172a;
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 5px;
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .fin-row.net-total label {
+      color: #fbbf24;
+    }
+
+    .fin-row.net-total .val {
+      color: #4ade80;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    /* Customer & Checkout Form */
+    .checkout-form {
+      background: #fff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    @media (max-width: 480px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .input-group label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .input-group input, .input-group textarea, .input-group select {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      background: #f8fafc;
+    }
+
+    .input-group input:focus, .input-group textarea:focus {
+      border-color: var(--green-dark);
+      background: #fff;
+    }
+
+    /* Payment Selector */
+    .payment-methods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .pay-option {
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #f8fafc;
+      transition: all 0.15s;
+    }
+
+    .pay-option.active {
+      border-color: #7c3aed;
+      background: #f5f3ff;
+      color: #5b21b6;
+      box-shadow: 0 0 0 1px #7c3aed;
+    }
+
+    .pay-option.cash.active {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #166534;
+      box-shadow: 0 0 0 1px #16a34a;
+    }
+
+    .instapay-box {
+      background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+      border: 1.5px solid #8b5cf6;
+      border-radius: 6px;
+      padding: 9px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .instapay-box.show {
+      display: flex;
+    }
+
+    .instapay-num-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border: 1px solid #c4b5fd;
+      padding: 5px 8px;
+      border-radius: 5px;
+    }
+
+    .instapay-number {
+      font-size: 16px;
+      font-weight: 900;
+      color: #4c1d95;
+      letter-spacing: 0.5px;
+      direction: ltr;
+    }
+
+    .copy-btn {
+      background: #6d28d9;
+      color: #fff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .instapay-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: #5b21b6;
+      line-height: 1.35;
+    }
+
+    .whatsapp-checkout-btn {
+      background: linear-gradient(180deg, #25d366 0%, #128c7e 100%);
+      color: #fff;
+      border: 1.5px solid #075e54;
+      border-radius: 7px;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 0 #075e54;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+
+    .whatsapp-checkout-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #075e54;
+    }
+
+    /* ================= MOBILE STICKY CART BAR ================= */
+    .mobile-cart-bar {
+      display: none;
+    }
+
+    @media (max-width: 991px) {
+      .mobile-cart-bar {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        border-top: 3px solid var(--gold-accent);
+        padding: 9px 14px;
+        z-index: 80;
+        align-items: center;
+        justify-content: space-between;
+        color: #fff;
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.25);
+        cursor: pointer;
+      }
+
+      .mobile-bar-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .mobile-count-badge {
+        background: var(--gold-accent);
+        color: #0f172a;
+        font-weight: 900;
+        font-size: 14px;
+        padding: 3px 10px;
+        border-radius: 999px;
+      }
+
+      .mobile-total-text {
+        font-size: 15px;
+        font-weight: 900;
+        color: #4ade80;
+      }
+
+      .mobile-open-btn {
+        background: linear-gradient(180deg, #4caf50 0%, #2e7d32 100%);
+        color: #fff;
+        border: 1px solid #1b5e20;
+        padding: 7px 14px;
+        border-radius: 6px;
+        font-weight: 800;
+        font-size: 13px;
+      }
+    }
+
+    /* ================= MODALS (NOTES, ADMIN LOGIN, ADMIN DASHBOARD) ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(2px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      border: 2px solid #334155;
+    }
+
+    .modal-card.admin-wide {
+      max-width: 980px;
+    }
+
+    .modal-header {
+      background: #1e293b;
+      color: #fff;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold-accent);
+    }
+
+    .modal-header h3 {
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .modal-close-btn {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      padding: 10px 14px;
+      background: #f1f5f9;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-primary { background: #2e7d32; color: #fff; }
+    .btn-secondary { background: #64748b; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-dark { background: #1e293b; color: #fff; }
+
+    /* Quick Note Chips */
+    .note-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .note-chip {
+      background: #f1f5f9;
+      border: 1px solid #94a3b8;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .note-chip:hover {
+      background: #fef3c7;
+      border-color: #d97706;
+    }
+
+    /* Admin Dashboard Tabs & Tables */
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: 7px;
+    }
+
+    .admin-tab-btn {
+      flex: 1;
+      min-width: 120px;
+      border: none;
+      background: #fff;
+      color: #334155;
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .admin-tab-btn.active {
+      background: #1e293b;
+      color: #fbbf24;
+    }
+
+    .admin-section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .admin-section.active {
+      display: flex;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .admin-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .admin-table th {
+      background: #e2e8f0;
+      padding: 8px;
+      font-weight: 800;
+      border-bottom: 1.5px solid #94a3b8;
+      white-space: nowrap;
+    }
+
+    .admin-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+
+    .admin-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 10px;
+    }
+
+    .admin-box h4 {
+      font-size: 13.5px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: #1e293b;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      width: max-content;
+      max-width: 92vw;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      border: 2px solid #4ade80;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      animation: toastIn 0.2s ease;
+    }
+
+    .toast.error {
+      border-color: #f87171;
+      background: #450a0a;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= TOAST NOTIFICATIONS ================= -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ================= TOP HEADER BAR ================= -->
+  <header class="pos-header">
+    <div class="brand-box">
+      <div class="brand-badge">
+        <span>بابا</span>
+        <span>علي</span>
+      </div>
+      <div class="brand-info">
+        <h1>
+          <span id="headerBrandName">بابا علي</span>
+          <span id="storeStatusPill" class="store-status-pill open">مفتوح</span>
+        </h1>
+        <div class="brand-sub">
+          <span id="headerAddress">لوران - ش محمد دري أمام ش شعراوي</span>
+          <span>•</span>
+          <span>ت: 01000961452</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-type-group" role="group" aria-label="نوع الطلب">
+      <button type="button" class="order-type-btn active" data-type="تيك أواي">🛍️ تيك أواي</button>
+      <button type="button" class="order-type-btn" data-type="دليفري">🛵 دليفري</button>
+      <button type="button" class="order-type-btn" data-type="صالة">🍽️ صالة</button>
+    </div>
+
+    <div class="header-right">
+      <div class="pos-clock">
+        <div class="time" id="clockTime">--:--:--</div>
+        <div class="date" id="clockDate">--/--/----</div>
+      </div>
+      <button type="button" class="admin-trigger-btn" id="openAdminLoginBtn" title="لوحة التحكم">
+        ⚙️ <span>الإدارة</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN POS WORKSPACE ================= -->
+  <main class="pos-workspace">
+
+    <!-- RIGHT SIDE: CATEGORIES (GREEN) + PRODUCT TILES (BEIGE/MAROON) -->
+    <section class="menu-panel">
+      <div class="category-box">
+        <div class="category-top-bar">
+          <div class="category-title-label">
+            <span>📋 أقسام المنيو</span>
+          </div>
+          <div class="search-input-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="menuSearchInput" placeholder="ابحث عن صنف (مثال: مارجريتا، كريب...)" />
+          </div>
+        </div>
+        <div id="categoryGrid" class="category-grid"></div>
+      </div>
+
+      <div class="products-container">
+        <div class="active-cat-banner">
+          <h2 id="activeCategoryTitle">البيتزا</h2>
+          <span id="activeCategoryCount" class="active-cat-count">0 صنف</span>
+        </div>
+        <div id="productsGrid" class="products-grid"></div>
+      </div>
+    </section>
+
+    <!-- LEFT SIDE: LIVE ORDER RECEIPT & CHECKOUT -->
+    <aside class="receipt-panel" id="receiptPanel">
+      <div class="receipt-topbar">
+        <div class="receipt-topbar-title">
+          🧾 <span>فاتورة الطلب الحالية</span>
+          <span id="receiptOrderTypeBadge" style="background:#f59e0b;color:#0f172a;padding:1px 7px;border-radius:4px;font-size:11px;">تيك أواي</span>
+        </div>
+        <div class="receipt-topbar-actions">
+          <button type="button" class="void-all-btn" id="voidAllBtn">Void الكل</button>
+          <button type="button" class="mobile-close-receipt" id="closeMobileReceiptBtn">✖ رجوع للمنيو</button>
+        </div>
+      </div>
+
+      <div class="receipt-scroll-area">
+        <!-- POS Receipt Table -->
+        <div class="receipt-table-wrap">
+          <table class="receipt-table">
+            <thead>
+              <tr>
+                <th>العدد</th>
+                <th>الصنف</th>
+                <th>الحجم</th>
+                <th>ملاحظات</th>
+                <th>السعر</th>
+                <th>الإجمالي</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="receiptTableBody">
+              <tr>
+                <td colspan="7" class="empty-cart-msg">السلة فارغة — اضغط على أي حجم أو سعر لإضافة الصنف للفاتورة</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Financial Summary -->
+        <div class="financial-summary">
+          <div class="fin-row">
+            <label>الإجمالي:</label>
+            <span class="val" id="summarySubtotal">0.00 ج.م</span>
+          </div>
+          <div class="fin-row">
+            <label>خدمة التوصيل:</label>
+            <span class="val" id="summaryDelivery">0.00 ج.م</span>
+          </div>
+          <div class="fin-row">
+            <label>الخصم:</label>
+            <span class="val" id="summaryDiscount">0.00 ج.م</span>
+          </div>
+          <div class="fin-row">
+            <label>عدد القطع:</label>
+            <span class="val" id="summaryQty">0</span>
+          </div>
+          <div class="fin-row net-total">
+            <label>الصافي المطلوب:</label>
+            <span class="val" id="summaryNet">0.00 ج.م</span>
+          </div>
+        </div>
+
+        <!-- Customer & Checkout Form -->
+        <div class="checkout-form">
+          <div class="form-grid-2">
+            <div class="input-group">
+              <label>اسم العميل *</label>
+              <input type="text" id="custName" placeholder="الاسم بالكامل" />
+            </div>
+            <div class="input-group">
+              <label>رقم الهاتف *</label>
+              <input type="tel" id="custPhone" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right;" />
+            </div>
+          </div>
+
+          <div class="input-group" id="addressGroup">
+            <label id="addressLabel">العنوان بالتفصيل (اختياري للتيك أواي)</label>
+            <input type="text" id="custAddress" placeholder="المنطقة - الشارع - رقم العقار - الدور والشقة" />
+          </div>
+
+          <div class="input-group">
+            <label>ملاحظات إضافية على الطلب</label>
+            <input type="text" id="custNotes" placeholder="مثال: بدون فلفل / إضافة كاتشب / الاتصال عند الوصول" />
+          </div>
+
+          <div class="input-group">
+            <label>طريقة الدفع</label>
+            <div class="payment-methods">
+              <button type="button" class="pay-option cash active" data-payment="كاش عند الاستلام">💵 كاش عند الاستلام</button>
+              <button type="button" class="pay-option" data-payment="تحويل إنستا باي">⚡ تحويل إنستا باي</button>
+            </div>
+          </div>
+
+          <div id="instapayBox" class="instapay-box">
+            <div style="font-size:12px;font-weight:800;color:#4c1d95;">رقم التحويل الرسمي عبر إنستا باي (InstaPay):</div>
+            <div class="instapay-num-row">
+              <span class="instapay-number" id="displayInstapayNum">01151451784</span>
+              <button type="button" class="copy-btn" id="copyInstapayBtn">📋 نسخ الرقم</button>
+            </div>
+            <div class="instapay-note">
+              ⚠️ يرجى إرفاق صورة (سكرين شوت) من إيصال التحويل في محادثة الواتساب لتأكيد وتجهيز الطلب فوراً.
+            </div>
+          </div>
+
+          <button type="button" class="whatsapp-checkout-btn" id="whatsappCheckoutBtn">
+            <span>📲 إرسال الطلب عبر واتساب</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ================= MOBILE STICKY CART BAR ================= -->
+  <div class="mobile-cart-bar" id="mobileCartBar">
+    <div class="mobile-bar-info">
+      <span class="mobile-count-badge" id="mobileCartCount">0</span>
+      <div>
+        <div style="font-size:11px;color:#cbd5e1;">إجمالي الفاتورة</div>
+        <div class="mobile-total-text" id="mobileCartTotal">0.00 ج.م</div>
+      </div>
+    </div>
+    <button type="button" class="mobile-open-btn">🧾 عرض الفاتورة وإتمام الطلب</button>
+  </div>
+
+  <!-- ================= MODAL: ITEM NOTES & CUSTOMIZATION ================= -->
+  <div class="modal-overlay" id="noteModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="noteModalTitle">إضافة ملاحظة / تخصيص الصنف</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('noteModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="noteModalSizeWrap" class="input-group" style="display:none;">
+          <label>اختر الحجم / النوع:</label>
+          <select id="noteModalSizeSelect"></select>
+        </div>
+        <div class="input-group">
+          <label>اختيارات سريعة:</label>
+          <div class="note-chips">
+            <button type="button" class="note-chip" data-chip="سبايسي حار">🌶️ سبايسي حار</button>
+            <button type="button" class="note-chip" data-chip="بارد بدون شطة">❄️ بارد بدون شطة</button>
+            <button type="button" class="note-chip" data-chip="بدون فلفل وطماطم">🚫 بدون خضار</button>
+            <button type="button" class="note-chip" data-chip="زيادة صوص">🥣 زيادة صوص</button>
+            <button type="button" class="note-chip" data-chip="إضافة أرز بسمتي (+30 ج)">🍚 أرز بسمتي</button>
+            <button type="button" class="note-chip" data-chip="تحمير زيادة">🔥 تحمير زيادة</button>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>ملاحظة مخصصة:</label>
+          <textarea id="noteModalInput" rows="3" placeholder="اكتب أي ملاحظة للمطبخ..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('noteModal')">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="saveNoteModalBtn">حفظ وإضافة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADMIN PIN LOGIN ================= -->
+  <div class="modal-overlay" id="adminLoginModal">
+    <div class="modal-card" style="max-width:360px;">
+      <div class="modal-header">
+        <h3>🔐 دخول لوحة تحكم المالك</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('adminLoginModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label>أدخل الرقم السري (PIN) — الافتراضي: 1234</label>
+          <input type="password" id="adminPinInput" placeholder="••••" inputmode="numeric" style="text-align:center;font-size:18px;letter-spacing:4px;" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('adminLoginModal')">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="submitPinBtn">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: OWNER ADMIN DASHBOARD ================= -->
+  <div class="modal-overlay" id="adminDashboardModal">
+    <div class="modal-card admin-wide">
+      <div class="modal-header">
+        <h3>⚙️ لوحة تحكم المالك — إدارة المنيو والمبيعات</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('adminDashboardModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab-btn active" data-tab="tabMenu">🍕 إدارة المنيو والأسعار</button>
+          <button type="button" class="admin-tab-btn" data-tab="tabSettings">🔧 إعدادات المتجر والدفع</button>
+          <button type="button" class="admin-tab-btn" data-tab="tabOrders">📊 سجل الطلبات والمبيعات</button>
+          <button type="button" class="admin-tab-btn" data-tab="tabBackup">💾 النسخ الاحتياطي</button>
+        </div>
+
+        <!-- TAB 1: MENU & PRICE MANAGER -->
+        <div id="tabMenu" class="admin-section active">
+          <div class="admin-box">
+            <h4>➕ إضافة قسم جديد</h4>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" id="newCategoryName" placeholder="اسم القسم الجديد..." style="flex:1;min-width:180px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:5px;" />
+              <button type="button" class="btn btn-primary" id="addCategoryBtn">إضافة قسم</button>
+            </div>
+            <div id="adminCategoryPills" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
+          </div>
+
+          <div class="admin-box">
+            <h4 id="itemFormHeading">➕ إضافة / تعديل صنف</h4>
+            <input type="hidden" id="editItemId" value="" />
+            <div class="form-grid-2">
+              <div class="input-group">
+                <label>القسم *</label>
+                <select id="adminItemCategory"></select>
+              </div>
+              <div class="input-group">
+                <label>اسم الصنف *</label>
+                <input type="text" id="adminItemName" placeholder="مثال: بيتزا مارجريتا" />
+              </div>
+              <div class="input-group">
+                <label>الوصف / المكونات (اختياري)</label>
+                <input type="text" id="adminItemDesc" placeholder="مثال: سجق - بسطرمة - لحم مفروم" />
+              </div>
+              <div class="input-group">
+                <label>حالة التوفر</label>
+                <select id="adminItemAvailable">
+                  <option value="true">متاح ✅</option>
+                  <option value="false">نفذت الكمية ❌</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px;">
+              <div class="input-group">
+                <label>اسم الحجم 1 (مثال: وسط / سوري / السعر)</label>
+                <input type="text" id="adminSize1Label" value="وسط" />
+              </div>
+              <div class="input-group">
+                <label>السعر 1 (ج.م) *</label>
+                <input type="number" id="adminSize1Price" placeholder="105" />
+              </div>
+              <div class="input-group">
+                <label>اسم الحجم 2 (اختياري: كبير / بيتي بان)</label>
+                <input type="text" id="adminSize2Label" value="كبير" />
+              </div>
+              <div class="input-group">
+                <label>السعر 2 (اتركه فارغاً لسعر موحد)</label>
+                <input type="number" id="adminSize2Price" placeholder="145" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button type="button" class="btn btn-primary" id="saveAdminItemBtn">حفظ الصنف</button>
+              <button type="button" class="btn btn-secondary" id="resetAdminItemFormBtn">إلغاء التعديل</button>
+            </div>
+          </div>
+
+          <div class="admin-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h4 style="margin:0;">📋 قائمة الأصناف الحالية</h4>
+              <select id="adminFilterCategory" style="padding:5px 8px;border-radius:5px;border:1px solid #94a3b8;font-weight:700;"></select>
+            </div>
+            <div class="admin-table-wrap" style="max-height:310px;overflow-y:auto;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>الصنف</th>
+                    <th>القسم</th>
+                    <th>الأسعار والأحجام</th>
+                    <th>التوفر</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="adminItemsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: STORE & PAYMENT SETTINGS -->
+        <div id="tabSettings" class="admin-section">
+          <div class="admin-box">
+            <h4>🏪 إعدادات المطعم والواتساب وإنستا باي</h4>
+            <div class="form-grid-2">
+              <div class="input-group">
+                <label>اسم المطعم</label>
+                <input type="text" id="setStoreName" />
+              </div>
+              <div class="input-group">
+                <label>العنوان الظاهر بالهيدر</label>
+                <input type="text" id="setStoreAddress" />
+              </div>
+              <div class="input-group">
+                <label>رقم استقبال الطلبات واتساب (يبدأ بـ 201000...)</label>
+                <input type="text" id="setWhatsapp" dir="ltr" style="text-align:right;" placeholder="201000XXXXXXX" />
+              </div>
+              <div class="input-group">
+                <label>رقم التحويل الرسمي InstaPay</label>
+                <input type="text" id="setInstapay" dir="ltr" style="text-align:right;" />
+              </div>
+              <div class="input-group">
+                <label>رسوم التوصيل (ج.م)</label>
+                <input type="number" id="setDeliveryFee" min="0" />
+              </div>
+              <div class="input-group">
+                <label>قيمة الخصم الثابت على الطلب (ج.م)</label>
+                <input type="number" id="setDiscount" min="0" />
+              </div>
+              <div class="input-group">
+                <label>حالة استقبال الطلبات</label>
+                <select id="setStoreOpen">
+                  <option value="true">مفتوح لاستقبال الطلبات ✅</option>
+                  <option value="false">مغلق مؤقتاً ❌</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>الرقم السري (PIN) للوحة التحكم</label>
+                <input type="text" id="setAdminPin" />
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <button type="button" class="btn btn-primary" id="saveSettingsBtn">💾 حفظ جميع الإعدادات</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: LIVE ORDER LOG & DAILY SALES SUMMARY -->
+        <div id="tabOrders" class="admin-section">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">إجمالي مبيعات الوردية</div>
+              <div class="kpi-value" id="kpiTotalRevenue" style="color:#16a34a;">0 ج.م</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">عدد الطلبات</div>
+              <div class="kpi-value" id="kpiOrderCount">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">طلبات كاش</div>
+              <div class="kpi-value" id="kpiCashTotal">0 ج.م</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">طلبات إنستا باي</div>
+              <div class="kpi-value" id="kpiInstaTotal" style="color:#6d28d9;">0 ج.م</div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h4 style="font-size:14px;font-weight:900;">🧾 سجل الطلبات المرسلة</h4>
+            <button type="button" class="btn btn-danger" id="resetDailyShiftBtn">🗑️ تصفير الوردية (مسح السجل)</button>
+          </div>
+
+          <div class="admin-table-wrap" style="max-height:320px;overflow-y:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>رقم</th>
+                  <th>الوقت</th>
+                  <th>العميل</th>
+                  <th>النوع</th>
+                  <th>الدفع</th>
+                  <th>الأصناف</th>
+                  <th>الصافي</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 4: BACKUP & RESTORE -->
+        <div id="tabBackup" class="admin-section">
+          <div class="admin-box">
+            <h4>💾 تصدير واستيراد البيانات (JSON)</h4>
+            <p style="font-size:12.5px;color:#475569;margin-bottom:10px;">
+              يتم حفظ جميع تعديلات الأسعار والأقسام والإعدادات وسجل الطلبات محلياً في المتصفح (`localStorage`). يمكنك تصدير نسخة احتياطية أو استعادتها في أي وقت.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-primary" id="exportJsonBtn">⬇️ تصدير نسخة احتياطية (JSON)</button>
+              <label class="btn btn-amber" style="cursor:pointer;">
+                ⬆️ استيراد ملف (JSON)
+                <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-danger" id="restoreDefaultMenuBtn">♻️ استعادة المنيو الافتراضي</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // إعداد رقم الواتساب الأساسي (صيغة دولية بدون +)
+    // يمكنك لصق أرقامك هنا مباشرة أو تعديلها من لوحة التحكم -> إعدادات المتجر
+    // الرقم الظاهر في المنيو المرفق هو 01000961452 (بصيغة دولية: 201000961452)
+    // =========================================================================
+    let WHATSAPP_NUMBER = "201000961452"; // مثال placeholder: "201000XXXXXXX"
+
+    const STORAGE_KEY = "baba_ali_pos_v1";
+
+    // =========================================================================
+    // البيانات الافتراضية الكاملة المستخرجة بدقة من المنيو وشاشة الكاشير
+    // =========================================================================
+    const DEFAULT_CATEGORIES = [
+      { id: "cat_fetir_savory", name: "فطير حادق" },
+      { id: "cat_pizza", name: "البيتزا" },
+      { id: "cat_pasta", name: "مكرونات" },
+      { id: "cat_fetir_sweet", name: "فطير حلو" },
+      { id: "cat_fetir_wich", name: "فطير ويتش" },
+      { id: "cat_mshaltet", name: "فطير مشلتت" },
+      { id: "cat_crepe_savory", name: "كريب حادق" },
+      { id: "cat_crepe_sweet", name: "كريب حلو" },
+      { id: "cat_sandwiches", name: "سندوتشات" },
+      { id: "cat_broast_meals", name: "وجبات البروست" },
+      { id: "cat_broast_sand", name: "سندوتشات البروست" },
+      { id: "cat_appetizers", name: "مقبلات وسلطات" },
+      { id: "cat_add_pizza", name: "إضافات فطير وبيتزا" },
+      { id: "cat_add_other", name: "إضافات كريب وبروست" },
+      { id: "cat_drinks", name: "المشروبات" }
+    ];
+
+    const DEFAULT_ITEMS = [
+      // 1. فطير حادق
+      { id: "fh1", categoryId: "cat_fetir_savory", name: "فطير خضروات", desc: "", available: true, sizes: [{ label: "وسط", price: 105 }, { label: "كبير", price: 120 }] },
+      { id: "fh2", categoryId: "cat_fetir_savory", name: "فطير سجق", desc: "", available: true, sizes: [{ label: "وسط", price: 140 }, { label: "كبير", price: 215 }] },
+      { id: "fh3", categoryId: "cat_fetir_savory", name: "فطير لحم مفروم", desc: "", available: true, sizes: [{ label: "وسط", price: 140 }, { label: "كبير", price: 215 }] },
+      { id: "fh4", categoryId: "cat_fetir_savory", name: "فطير بسطرمة", desc: "", available: true, sizes: [{ label: "وسط", price: 155 }, { label: "كبير", price: 235 }] },
+      { id: "fh5", categoryId: "cat_fetir_savory", name: "فطير مشكل لحوم", desc: "سجق - بسطرمة - لحم مفروم", available: true, sizes: [{ label: "وسط", price: 190 }, { label: "كبير", price: 255 }] },
+      { id: "fh6", categoryId: "cat_fetir_savory", name: "فطير رومي", desc: "", available: true, sizes: [{ label: "وسط", price: 115 }, { label: "كبير", price: 180 }] },
+      { id: "fh7", categoryId: "cat_fetir_savory", name: "فطير كيري", desc: "", available: true, sizes: [{ label: "وسط", price: 135 }, { label: "كبير", price: 205 }] },
+      { id: "fh8", categoryId: "cat_fetir_savory", name: "فطير مشكل جبن", desc: "موتزاريلا - رومي - كيري - لافاشكيري - شيدر", available: true, sizes: [{ label: "وسط", price: 155 }, { label: "كبير", price: 235 }] },
+      { id: "fh9", categoryId: "cat_fetir_savory", name: "فطير سوسيس", desc: "", available: true, sizes: [{ label: "وسط", price: 115 }, { label: "كبير", price: 180 }] },
+      { id: "fh10", categoryId: "cat_fetir_savory", name: "فطير سلامي", desc: "", available: true, sizes: [{ label: "وسط", price: 140 }, { label: "كبير", price: 215 }] },
+      { id: "fh11", categoryId: "cat_fetir_savory", name: "فطير سوبر سوبريم", desc: "سلامي - روزبيف - مشروم", available: true, sizes: [{ label: "وسط", price: 155 }, { label: "كبير", price: 235 }] },
+      { id: "fh12", categoryId: "cat_fetir_savory", name: "فطير دجاج", desc: "", available: true, sizes: [{ label: "وسط", price: 155 }, { label: "كبير", price: 235 }] },
+      { id: "fh13", categoryId: "cat_fetir_savory", name: "فطير دجاج كرسبي", desc: "", available: true, sizes: [{ label: "وسط", price: 155 }, { label: "كبير", price: 235 }] },
+      { id: "fh14", categoryId: "cat_fetir_savory", name: "فطير مشكل دجاج", desc: "شرائح بانيه - شيش - شاورما", available: true, sizes: [{ label: "وسط", price: 175 }] },
+      { id: "fh15", categoryId: "cat_fetir_savory", name: "فطير تونة", desc: "", available: true, sizes: [{ label: "وسط", price: 190 }] },
+      { id: "fh16", categoryId: "cat_fetir_savory", name: "فطير جمبري", desc: "", available: true, sizes: [{ label: "وسط", price: 255 }, { label: "كبير", price: 370 }] },
+
+      // 2. البيتزا
+      { id: "pz1", categoryId: "cat_pizza", name: "بيتزا مرجريتا", desc: "", available: true, sizes: [{ label: "وسط", price: 105 }, { label: "كبير", price: 145 }] },
+      { id: "pz2", categoryId: "cat_pizza", name: "بيتزا مشروم", desc: "", available: true, sizes: [{ label: "وسط", price: 130 }, { label: "كبير", price: 180 }] },
+      { id: "pz3", categoryId: "cat_pizza", name: "بيتزا سجق", desc: "", available: true, sizes: [{ label: "وسط", price: 140 }, { label: "كبير", price: 190 }] },
+      { id: "pz4", categoryId: "cat_pizza", name: "بيتزا لحم مفروم", desc: "", available: true, sizes: [{ label: "وسط", price: 140 }, { label: "كبير", price: 190 }] },
+      { id: "pz5", categoryId: "cat_pizza", name: "بيتزا بسطرمة", desc: "", available: true, sizes: [{ label: "وسط", price: 155 }, { label: "كبير", price: 215 }] },
+      { id: "pz6", categoryId: "cat_pizza", name: "بيتزا مشكل لحوم", desc: "سجق - بسطرمة - لحم مفروم", available: true, sizes: [{ label: "وسط", price: 175 }, { label: "كبير", price: 225 }] },
+      { id: "pz7", categoryId: "cat_pizza", name: "بيتزا مشكل جبن", desc: "موتزاريلا - رومي - كيري - لافاشكيري - شيدر", available: true, sizes: [{ label: "وسط", price: 150 }, { label: "كبير", price: 210 }] },
+      { id: "pz8", categoryId: "cat_pizza", name: "بيتزا سوسيس", desc: "", available: true, sizes: [{ label: "وسط", price: 115 }, { label: "كبير", price: 170 }] },
+      { id: "pz9", categoryId: "cat_pizza", name: "بيتزا سلامي", desc: "", available: true, sizes: [{ label: "وسط", price: 140 }, { label: "كبير", price: 190 }] },
+      { id: "pz10", categoryId: "cat_pizza", name: "بيتزا سوبر سوبريم", desc: "سلامي - روزبيف - مشروم", available: true, sizes: [{ label: "وسط", price: 155 }, { label: "كبير", price: 200 }] },
+      { id: "pz11", categoryId: "cat_pizza", name: "بيتزا دجاج", desc: "", available: true, sizes: [{ label: "وسط", price: 155 }, { label: "كبير", price: 200 }] },
+      { id: "pz12", categoryId: "cat_pizza", name: "بيتزا دجاج كرسبي بارد", desc: "", available: true, sizes: [{ label: "وسط", price: 155 }, { label: "كبير", price: 200 }] },
+      { id: "pz13", categoryId: "cat_pizza", name: "بيتزا دجاج كرسبي حار", desc: "", available: true, sizes: [{ label: "وسط", price: 155 }, { label: "كبير", price: 200 }] },
+      { id: "pz14", categoryId: "cat_pizza", name: "بيتزا مشكل دجاج", desc: "شرائح بانيه - شيش - شاورما", available: true, sizes: [{ label: "وسط", price: 170 }] },
+      { id: "pz15", categoryId: "cat_pizza", name: "بيتزا تونة", desc: "", available: true, sizes: [{ label: "وسط", price: 190 }] },
+      { id: "pz16", categoryId: "cat_pizza", name: "بيتزا جمبري", desc: "", available: true, sizes: [{ label: "وسط", price: 255 }, { label: "كبير", price: 300 }] },
+
+      // 3. مكرونات
+      { id: "ps1", categoryId: "cat_pasta", name: "مكرونة خضار", desc: "", available: true, sizes: [{ label: "صغير", price: 60 }, { label: "وسط", price: 80 }] },
+      { id: "ps2", categoryId: "cat_pasta", name: "مكرونة مشروم", desc: "", available: true, sizes: [{ label: "صغير", price: 75 }, { label: "وسط", price: 100 }] },
+      { id: "ps3", categoryId: "cat_pasta", name: "مكرونة سجق", desc: "", available: true, sizes: [{ label: "صغير", price: 85 }, { label: "وسط", price: 110 }] },
+      { id: "ps4", categoryId: "cat_pasta", name: "مكرونة مفروم", desc: "", available: true, sizes: [{ label: "صغير", price: 85 }, { label: "وسط", price: 110 }] },
+      { id: "ps5", categoryId: "cat_pasta", name: "مكرونة بسطرمة", desc: "", available: true, sizes: [{ label: "صغير", price: 100 }, { label: "وسط", price: 130 }] },
+      { id: "ps6", categoryId: "cat_pasta", name: "مكرونة مشكل لحوم", desc: "سجق - بسطرمة - لحم مفروم", available: true, sizes: [{ label: "وسط", price: 135 }] },
+      { id: "ps7", categoryId: "cat_pasta", name: "مكرونة مشكل جبن", desc: "موتزاريلا - رومي - كيري - لافاشكيري - شيدر", available: true, sizes: [{ label: "صغير", price: 100 }, { label: "وسط", price: 130 }] },
+      { id: "ps8", categoryId: "cat_pasta", name: "مكرونة سوسيس", desc: "", available: true, sizes: [{ label: "صغير", price: 75 }, { label: "وسط", price: 100 }] },
+      { id: "ps9", categoryId: "cat_pasta", name: "مكرونة دجاج", desc: "", available: true, sizes: [{ label: "صغير", price: 100 }, { label: "وسط", price: 130 }] },
+      { id: "ps10", categoryId: "cat_pasta", name: "مكرونة نجرسكو", desc: "دجاج - مشروم", available: true, sizes: [{ label: "صغير", price: 105 }, { label: "وسط", price: 140 }] },
+      { id: "ps11", categoryId: "cat_pasta", name: "مكرونة دجاج كرسبي", desc: "", available: true, sizes: [{ label: "صغير", price: 105 }, { label: "وسط", price: 140 }] },
+      { id: "ps12", categoryId: "cat_pasta", name: "مكرونة جمبري", desc: "", available: true, sizes: [{ label: "صغير", price: 135 }, { label: "وسط", price: 185 }] },
+
+      // 4. فطير حلو
+      { id: "fs1", categoryId: "cat_fetir_sweet", name: "فطير سادة حلو", desc: "", available: true, sizes: [{ label: "عادي", price: 45 }] },
+      { id: "fs2", categoryId: "cat_fetir_sweet", name: "فطير كاستر", desc: "", available: true, sizes: [{ label: "عادي", price: 50 }] },
+      { id: "fs3", categoryId: "cat_fetir_sweet", name: "بغاشة جوز هند", desc: "", available: true, sizes: [{ label: "عادي", price: 70 }] },
+      { id: "fs4", categoryId: "cat_fetir_sweet", name: "ملوكي زبيب وجوز هند", desc: "", available: true, sizes: [{ label: "عادي", price: 105 }] },
+      { id: "fs5", categoryId: "cat_fetir_sweet", name: "فطير بوريو", desc: "", available: true, sizes: [{ label: "عادي", price: 80 }] },
+      { id: "fs6", categoryId: "cat_fetir_sweet", name: "فطير هوهوز", desc: "", available: true, sizes: [{ label: "عادي", price: 80 }] },
+      { id: "fs7", categoryId: "cat_fetir_sweet", name: "فطير قشطة وعسل", desc: "", available: true, sizes: [{ label: "عادي", price: 135 }] },
+      { id: "fs8", categoryId: "cat_fetir_sweet", name: "فطير شيكولاتة", desc: "", available: true, sizes: [{ label: "عادي", price: 105 }] },
+      { id: "fs9", categoryId: "cat_fetir_sweet", name: "شيكولاتة مكسرات", desc: "", available: true, sizes: [{ label: "عادي", price: 135 }] },
+      { id: "fs10", categoryId: "cat_fetir_sweet", name: "بلاك فورست", desc: "نص شيكولاتة - نص مكسرات", available: true, sizes: [{ label: "عادي", price: 145 }] },
+      { id: "fs11", categoryId: "cat_fetir_sweet", name: "كهرمانة مكسرات", desc: "كاستر - بندق - زبيب - جوز هند - قشطة - عسل - سمنة - لبن - كيري", available: true, sizes: [{ label: "عادي", price: 175 }] },
+      { id: "fs12", categoryId: "cat_fetir_sweet", name: "بابا علي حلو", desc: "كاستر - موز - قشطة - عسل - سكر - لبن - سمنة - كيري - شيكولاتة - مكسرات", available: true, sizes: [{ label: "عادي", price: 215 }] },
+
+      // 5. فطير ويتش
+      { id: "fw1", categoryId: "cat_fetir_wich", name: "فطير ويتش موتزاريلا", desc: "", available: true, sizes: [{ label: "السعر", price: 80 }] },
+      { id: "fw2", categoryId: "cat_fetir_wich", name: "فطير ويتش بطاطس", desc: "", available: true, sizes: [{ label: "السعر", price: 80 }] },
+      { id: "fw3", categoryId: "cat_fetir_wich", name: "فطير ويتش سوسيس", desc: "", available: true, sizes: [{ label: "السعر", price: 85 }] },
+      { id: "fw4", categoryId: "cat_fetir_wich", name: "فطير ويتش سجق", desc: "", available: true, sizes: [{ label: "السعر", price: 105 }] },
+      { id: "fw5", categoryId: "cat_fetir_wich", name: "فطير ويتش لحم مفروم", desc: "", available: true, sizes: [{ label: "السعر", price: 105 }] },
+      { id: "fw6", categoryId: "cat_fetir_wich", name: "فطير ويتش بسطرمة", desc: "", available: true, sizes: [{ label: "السعر", price: 120 }] },
+      { id: "fw7", categoryId: "cat_fetir_wich", name: "فطير ويتش فراخ", desc: "", available: true, sizes: [{ label: "السعر", price: 110 }] },
+      { id: "fw8", categoryId: "cat_fetir_wich", name: "فطير ويتش مشكل لحوم", desc: "سجق - بسطرمة - لحم مفروم", available: true, sizes: [{ label: "السعر", price: 130 }] },
+      { id: "fw9", categoryId: "cat_fetir_wich", name: "فطير ويتش مشكل جبن", desc: "موتزاريلا - رومي - كيري - لافاشكيري - شيدر", available: true, sizes: [{ label: "السعر", price: 120 }] },
+      { id: "fw10", categoryId: "cat_fetir_wich", name: "فطير ويتش ستربس بارد / حار", desc: "", available: true, sizes: [{ label: "السعر", price: 110 }] },
+
+      // 6. فطير مشلتت
+      { id: "fm1", categoryId: "cat_mshaltet", name: "فطير مشلتت بالسمن البلدي", desc: "سمن بلدي طبيعي 100%", available: true, sizes: [{ label: "وسط", price: 140 }, { label: "كبير", price: 165 }] },
+
+      // 7. كريب حادق
+      { id: "cs1", categoryId: "cat_crepe_savory", name: "كريب بطاطس", desc: "", available: true, sizes: [{ label: "السعر", price: 90 }] },
+      { id: "cs2", categoryId: "cat_crepe_savory", name: "كريب موتزاريلا", desc: "", available: true, sizes: [{ label: "السعر", price: 100 }] },
+      { id: "cs3", categoryId: "cat_crepe_savory", name: "كريب مشكل جبن", desc: "موتزاريلا - رومي - كيري - لافاشكيري - شيدر", available: true, sizes: [{ label: "السعر", price: 115 }] },
+      { id: "cs4", categoryId: "cat_crepe_savory", name: "كريب سجق", desc: "", available: true, sizes: [{ label: "السعر", price: 115 }] },
+      { id: "cs5", categoryId: "cat_crepe_savory", name: "كريب بسطرمة", desc: "", available: true, sizes: [{ label: "السعر", price: 120 }] },
+      { id: "cs6", categoryId: "cat_crepe_savory", name: "كريب مشكل لحوم", desc: "سجق - بسطرمة - لحم مفروم", available: true, sizes: [{ label: "السعر", price: 140 }] },
+      { id: "cs7", categoryId: "cat_crepe_savory", name: "كريب برجر لحم / فراخ", desc: "", available: true, sizes: [{ label: "السعر", price: 110 }] },
+      { id: "cs8", categoryId: "cat_crepe_savory", name: "كريب سوسيس", desc: "", available: true, sizes: [{ label: "السعر", price: 105 }] },
+      { id: "cs9", categoryId: "cat_crepe_savory", name: "كريب ستربس بارد / زنجر", desc: "", available: true, sizes: [{ label: "السعر", price: 130 }] },
+      { id: "cs10", categoryId: "cat_crepe_savory", name: "كريب فراخ بانيه", desc: "", available: true, sizes: [{ label: "السعر", price: 130 }] },
+      { id: "cs11", categoryId: "cat_crepe_savory", name: "كريب شيش طاووق", desc: "", available: true, sizes: [{ label: "السعر", price: 130 }] },
+      { id: "cs12", categoryId: "cat_crepe_savory", name: "كريب شاورما فراخ", desc: "", available: true, sizes: [{ label: "السعر", price: 130 }] },
+      { id: "cs13", categoryId: "cat_crepe_savory", name: "كريب ميكس تشيكن", desc: "شرائح بانيه - شيش - شاورما", available: true, sizes: [{ label: "السعر", price: 140 }] },
+      { id: "cs14", categoryId: "cat_crepe_savory", name: "كريب جمبري مقلي", desc: "", available: true, sizes: [{ label: "السعر", price: 155 }] },
+
+      // 8. كريب حلو
+      { id: "cw1", categoryId: "cat_crepe_sweet", name: "كريب شيكولاتة", desc: "", available: true, sizes: [{ label: "السعر", price: 55 }] },
+      { id: "cw2", categoryId: "cat_crepe_sweet", name: "كريب شيكولاتة بندق", desc: "", available: true, sizes: [{ label: "السعر", price: 80 }] },
+
+      // 9. سندوتشات
+      { id: "sd1", categoryId: "cat_sandwiches", name: "بطاطس مايونيز", desc: "", available: true, sizes: [{ label: "سوري", price: 45 }, { label: "بيتي بان", price: 45 }] },
+      { id: "sd2", categoryId: "cat_sandwiches", name: "بطاطس موتزاريلا", desc: "", available: true, sizes: [{ label: "سوري", price: 60 }, { label: "بيتي بان", price: 60 }] },
+      { id: "sd3", categoryId: "cat_sandwiches", name: "شيدر مقلية", desc: "", available: true, sizes: [{ label: "سوري", price: 50 }, { label: "بيتي بان", price: 50 }] },
+      { id: "sd4", categoryId: "cat_sandwiches", name: "بيض أومليت كيزر", desc: "", available: true, sizes: [{ label: "كيزر", price: 35 }] },
+      { id: "sd5", categoryId: "cat_sandwiches", name: "برجر لحم / فراخ", desc: "", available: true, sizes: [{ label: "كيزر", price: 40 }] },
+      { id: "sd6", categoryId: "cat_sandwiches", name: "سجق جريل", desc: "", available: true, sizes: [{ label: "سوري", price: 60 }, { label: "بيتي بان", price: 65 }] },
+      { id: "sd7", categoryId: "cat_sandwiches", name: "سجق اسكندراني", desc: "", available: true, sizes: [{ label: "سوري", price: 60 }, { label: "بيتي بان", price: 65 }] },
+      { id: "sd8", categoryId: "cat_sandwiches", name: "سجق ميكسيكانو حار", desc: "", available: true, sizes: [{ label: "سوري", price: 70 }, { label: "بيتي بان", price: 75 }] },
+      { id: "sd9", categoryId: "cat_sandwiches", name: "كفتة مشوية", desc: "", available: true, sizes: [{ label: "سوري", price: 65 }, { label: "بيتي بان", price: 75 }] },
+      { id: "sd10", categoryId: "cat_sandwiches", name: "سوسيس", desc: "", available: true, sizes: [{ label: "سوري", price: 60 }, { label: "بيتي بان", price: 65 }] },
+      { id: "sd11", categoryId: "cat_sandwiches", name: "بانيه", desc: "", available: true, sizes: [{ label: "سوري", price: 75 }, { label: "بيتي بان", price: 80 }] },
+      { id: "sd12", categoryId: "cat_sandwiches", name: "شيش طاووق", desc: "", available: true, sizes: [{ label: "سوري", price: 75 }, { label: "بيتي بان", price: 80 }] },
+      { id: "sd13", categoryId: "cat_sandwiches", name: "شاورما فراخ", desc: "", available: true, sizes: [{ label: "سوري", price: 75 }, { label: "بيتي بان", price: 80 }] },
+      { id: "sd14", categoryId: "cat_sandwiches", name: "ستربس بارد / حار", desc: "", available: true, sizes: [{ label: "سوري", price: 75 }, { label: "بيتي بان", price: 80 }] },
+      { id: "sd15", categoryId: "cat_sandwiches", name: "جمبري مقلي", desc: "", available: true, sizes: [{ label: "سوري", price: 105 }, { label: "بيتي بان", price: 110 }] },
+
+      // 10. وجبات البروست
+      { id: "bm1", categoryId: "cat_broast_meals", name: "سناك بروستد", desc: "2 ق بروستد + ثومية + خبز + بطاطس", available: true, sizes: [{ label: "وجبة", price: 135 }] },
+      { id: "bm2", categoryId: "cat_broast_meals", name: "دبل بروستد", desc: "4 ق بروستد + بطاطس + ثومية أو كولسلو + 2 خبز", available: true, sizes: [{ label: "وجبة", price: 230 }] },
+      { id: "bm3", categoryId: "cat_broast_meals", name: "سرفيت بروستد", desc: "8 ق بروستد + بطاطس فاميلي + ثومية + كولسلو + 4 خبز", available: true, sizes: [{ label: "وجبة", price: 425 }] },
+      { id: "bm4", categoryId: "cat_broast_meals", name: "سوبر فاميلي بروستد", desc: "12 ق بروستد + بطاطس فاميلي + ثومية + كولسلو + 6 خبز", available: true, sizes: [{ label: "وجبة", price: 575 }] },
+      { id: "bm5", categoryId: "cat_broast_meals", name: "سناك استربس", desc: "3 ق استربس + بطاطس + كاتشب + ثومية + 1 خبز", available: true, sizes: [{ label: "وجبة", price: 135 }] },
+      { id: "bm6", categoryId: "cat_broast_meals", name: "دينر استربس", desc: "5 ق استربس + بطاطس + كولسلو + ثومية + 2 خبز", available: true, sizes: [{ label: "وجبة", price: 175 }] },
+
+      // 11. سندوتشات وفتة البروست
+      { id: "bs1", categoryId: "cat_broast_sand", name: "تشيكن رانش", desc: "عيش بريوش - صدور فراخ - كابوتشي - خيار مخلل - صوص رانش", available: true, sizes: [{ label: "سندوتش", price: 100 }] },
+      { id: "bs2", categoryId: "cat_broast_sand", name: "تشيكن راب", desc: "عيش تورتيلا - 2 قطعة استربس + كابوتشي + صوص شيدر", available: true, sizes: [{ label: "سندوتش", price: 95 }] },
+      { id: "bs3", categoryId: "cat_broast_sand", name: "تشيكن باربيكيو", desc: "عيش بريوش - صدور فراخ - كابوتشي - خيار مخلل - صوص باربيكيو", available: true, sizes: [{ label: "سندوتش", price: 100 }] },
+      { id: "bs4", categoryId: "cat_broast_sand", name: "فتة كريسبي", desc: "رانش أو باربيكيو - أرز - عيش محمص - استربس", available: true, sizes: [{ label: "طبق", price: 125 }] },
+      { id: "bs5", categoryId: "cat_broast_sand", name: "تشيكن تشيزي فرايز", desc: "بوم فريت - استربس - صوص شيدر", available: true, sizes: [{ label: "وسط", price: 75 }, { label: "كبير", price: 110 }] },
+      { id: "bs6", categoryId: "cat_broast_sand", name: "ريزو", desc: "", available: true, sizes: [{ label: "طبق", price: 75 }] },
+
+      // 12. مقبلات وسلطات
+      { id: "ap1", categoryId: "cat_appetizers", name: "باكيت بطاطس", desc: "", available: true, sizes: [{ label: "السعر", price: 40 }] },
+      { id: "ap2", categoryId: "cat_appetizers", name: "بطاطس (مقبلات)", desc: "", available: true, sizes: [{ label: "السعر", price: 35 }] },
+      { id: "ap3", categoryId: "cat_appetizers", name: "بطاطس بصوص", desc: "جبنة - رانش - سويت تشيلي", available: true, sizes: [{ label: "السعر", price: 50 }] },
+      { id: "ap4", categoryId: "cat_appetizers", name: "بوب كورن 8 قطع", desc: "صوص هاني ماسترد", available: true, sizes: [{ label: "السعر", price: 90 }] },
+      { id: "ap5", categoryId: "cat_appetizers", name: "موتزريلا ستيك 3 قطع", desc: "", available: true, sizes: [{ label: "السعر", price: 75 }] },
+      { id: "ap6", categoryId: "cat_appetizers", name: "تشيكن وينجز 6 قطع", desc: "", available: true, sizes: [{ label: "باربيكيو", price: 75 }, { label: "بافلو", price: 85 }] },
+      { id: "ap7", categoryId: "cat_appetizers", name: "مخلل / طماطم متبلة", desc: "", available: true, sizes: [{ label: "السعر", price: 15 }] },
+      { id: "ap8", categoryId: "cat_appetizers", name: "طحينة", desc: "", available: true, sizes: [{ label: "السعر", price: 15 }] },
+      { id: "ap9", categoryId: "cat_appetizers", name: "سلطة خضراء", desc: "", available: true, sizes: [{ label: "السعر", price: 15 }] },
+      { id: "ap10", categoryId: "cat_appetizers", name: "سلطة كول سلو", desc: "", available: true, sizes: [{ label: "السعر", price: 15 }] },
+
+      // 13. إضافات فطير وبيتزا
+      { id: "adp1", categoryId: "cat_add_pizza", name: "ستافت كراست", desc: "حشو الأطراف للبيتزا", available: true, sizes: [{ label: "إضافة", price: 60 }] },
+      { id: "adp2", categoryId: "cat_add_pizza", name: "اضافة وش بيتزا", desc: "موتزاريلا - خضروات", available: true, sizes: [{ label: "وسط", price: 40 }, { label: "كبير", price: 55 }] },
+      { id: "adp3", categoryId: "cat_add_pizza", name: "اضافة موزاريلا", desc: "", available: true, sizes: [{ label: "وسط", price: 30 }, { label: "كبير", price: 40 }] },
+      { id: "adp4", categoryId: "cat_add_pizza", name: "اضافة كيري", desc: "", available: true, sizes: [{ label: "وسط", price: 40 }, { label: "كبير", price: 50 }] },
+      { id: "adp5", categoryId: "cat_add_pizza", name: "اضافة مشروم", desc: "", available: true, sizes: [{ label: "وسط", price: 25 }, { label: "كبير", price: 35 }] },
+      { id: "adp6", categoryId: "cat_add_pizza", name: "اضافة لحوم (فطير/بيتزا)", desc: "", available: true, sizes: [{ label: "وسط", price: 40 }, { label: "كبير", price: 55 }] },
+      { id: "adp7", categoryId: "cat_add_pizza", name: "اضافة سي فود (جمبري)", desc: "", available: true, sizes: [{ label: "وسط", price: 60 }, { label: "كبير", price: 75 }] },
+      { id: "adp8", categoryId: "cat_add_pizza", name: "اضافة صوص باربكيو", desc: "", available: true, sizes: [{ label: "وسط", price: 15 }, { label: "كبير", price: 20 }] },
+      { id: "adp9", categoryId: "cat_add_pizza", name: "اضافة صوص رانش", desc: "", available: true, sizes: [{ label: "وسط", price: 15 }, { label: "كبير", price: 20 }] },
+      { id: "adp10", categoryId: "cat_add_pizza", name: "اضافة عسل - فواكه (موز)", desc: "للفطير الحلو", available: true, sizes: [{ label: "إضافة", price: 20 }] },
+      { id: "adp11", categoryId: "cat_add_pizza", name: "اضافة قشطة - مكسرات", desc: "للفطير الحلو", available: true, sizes: [{ label: "إضافة", price: 40 }] },
+      { id: "adp12", categoryId: "cat_add_pizza", name: "اضافة شيكولاتة", desc: "للفطير الحلو", available: true, sizes: [{ label: "إضافة", price: 25 }] },
+
+      // 14. إضافات كريب وبروست
+      { id: "ado1", categoryId: "cat_add_other", name: "اضافة بطاطس (سندوتش/كريب)", desc: "", available: true, sizes: [{ label: "إضافة", price: 10 }] },
+      { id: "ado2", categoryId: "cat_add_other", name: "اضافة شريحة شيدر", desc: "", available: true, sizes: [{ label: "إضافة", price: 15 }] },
+      { id: "ado3", categoryId: "cat_add_other", name: "اضافة بيض", desc: "", available: true, sizes: [{ label: "إضافة", price: 10 }] },
+      { id: "ado4", categoryId: "cat_add_other", name: "اضافة موزاريلا / صوص شيدر", desc: "", available: true, sizes: [{ label: "إضافة", price: 15 }] },
+      { id: "ado5", categoryId: "cat_add_other", name: "اضافة لحوم (سندوتش/كريب)", desc: "", available: true, sizes: [{ label: "إضافة", price: 25 }] },
+      { id: "ado6", categoryId: "cat_add_other", name: "اضافة مشروم (سندوتش/كريب)", desc: "", available: true, sizes: [{ label: "إضافة", price: 15 }] },
+      { id: "ado7", categoryId: "cat_add_other", name: "اضافة جبنة (فطير ويتش)", desc: "", available: true, sizes: [{ label: "إضافة", price: 25 }] },
+      { id: "ado8", categoryId: "cat_add_other", name: "اضافة لحوم (فطير ويتش)", desc: "", available: true, sizes: [{ label: "إضافة", price: 35 }] },
+      { id: "ado9", categoryId: "cat_add_other", name: "اضافة أرز بسمتي للوجبة", desc: "", available: true, sizes: [{ label: "إضافة", price: 30 }] },
+      { id: "ado10", categoryId: "cat_add_other", name: "قطعة بروستد", desc: "", available: true, sizes: [{ label: "قطعة", price: 50 }] },
+      { id: "ado11", categoryId: "cat_add_other", name: "قطعة استربس", desc: "", available: true, sizes: [{ label: "قطعة", price: 35 }] },
+      { id: "ado12", categoryId: "cat_add_other", name: "أرز (بروست)", desc: "", available: true, sizes: [{ label: "طبق", price: 35 }] },
+      { id: "ado13", categoryId: "cat_add_other", name: "ثومية", desc: "", available: true, sizes: [{ label: "علبة", price: 5 }] },
+      { id: "ado14", categoryId: "cat_add_other", name: "عيش كايزر", desc: "", available: true, sizes: [{ label: "قطعة", price: 5 }] },
+      { id: "ado15", categoryId: "cat_add_other", name: "كول سلو (بروست)", desc: "", available: true, sizes: [{ label: "علبة", price: 10 }] },
+      { id: "ado16", categoryId: "cat_add_other", name: "صوص باربيكيو", desc: "", available: true, sizes: [{ label: "علبة", price: 20 }] },
+      { id: "ado17", categoryId: "cat_add_other", name: "صوص شيدر", desc: "", available: true, sizes: [{ label: "علبة", price: 20 }] },
+      { id: "ado18", categoryId: "cat_add_other", name: "سويت تشيلي", desc: "", available: true, sizes: [{ label: "علبة", price: 25 }] },
+      { id: "ado19", categoryId: "cat_add_other", name: "صوص رانش", desc: "", available: true, sizes: [{ label: "علبة", price: 25 }] },
+
+      // 15. المشروبات
+      { id: "dr1", categoryId: "cat_drinks", name: "الكانز", desc: "", available: true, sizes: [{ label: "عبوة", price: 20 }] },
+      { id: "dr2", categoryId: "cat_drinks", name: "مياه غازية 1 لتر", desc: "", available: true, sizes: [{ label: "1 لتر", price: 35 }] }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      storeName: "بابا علي",
+      storeAddress: "لوران - ش محمد دري ناصية كاربت سيتي أمام ش شعراوي",
+      whatsappNumber: WHATSAPP_NUMBER,
+      instapayNumber: "01151451784",
+      deliveryFee: 25,
+      discount: 0,
+      isOpen: true,
+      adminPin: "1234"
+    };
+
+    // =========================================================================
+    // حالة التطبيق (State Management)
+    // =========================================================================
+    let appState = loadState();
+    let activeCategoryId = appState.categories[0]?.id || "";
+    let searchQuery = "";
+    let orderType = "تيك أواي";
+    let paymentMethod = "كاش عند الاستلام";
+    let cart = []; // { uid, itemId, name, sizeLabel, price, qty, note }
+    let noteModalContext = null; // { mode: 'new'|'edit', itemId, cartIndex }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : structuredClone(DEFAULT_CATEGORIES),
+            items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : structuredClone(DEFAULT_ITEMS),
+            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            orders: Array.isArray(parsed.orders) ? parsed.orders : []
+          };
+        }
+      } catch (e) {
+        console.error("Failed to load localStorage state:", e);
+      }
+      return {
+        categories: structuredClone(DEFAULT_CATEGORIES),
+        items: structuredClone(DEFAULT_ITEMS),
+        settings: { ...DEFAULT_SETTINGS },
+        orders: []
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast("تعذر الحفظ في المتصفح", true);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatMoney(num) {
+      return Number(num || 0).toFixed(2);
+    }
+
+    // =========================================================================
+    // الساعة الحية وتحديث الهيدر
+    // =========================================================================
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockTime").textContent = now.toLocaleTimeString("en-GB", { hour12: true });
+      document.getElementById("clockDate").textContent = now.toLocaleDateString("en-GB");
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function applyHeaderSettings() {
+      const s = appState.settings;
+      WHATSAPP_NUMBER = s.whatsappNumber || WHATSAPP_NUMBER;
+      document.getElementById("headerBrandName").textContent = s.storeName;
+      document.getElementById("headerAddress").textContent = s.storeAddress;
+      document.getElementById("displayInstapayNum").textContent = s.instapayNumber;
+
+      const pill = document.getElementById("storeStatusPill");
+      if (s.isOpen) {
+        pill.textContent = "مفتوح";
+        pill.className = "store-status-pill open";
+      } else {
+        pill.textContent = "مغلق مؤقتاً";
+        pill.className = "store-status-pill closed";
+      }
+    }
+
+    // =========================================================================
+    // عرض الأقسام الخضراء والمنتجات
+    // =========================================================================
+    function renderCategories() {
+      const grid = document.getElementById("categoryGrid");
+      grid.innerHTML = appState.categories.map(cat => {
+        const isActive = !searchQuery && cat.id === activeCategoryId;
+        return `<button type="button" class="cat-tile ${isActive ? "active" : ""}" data-cat-id="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</button>`;
+      }).join("");
+
+      grid.querySelectorAll(".cat-tile").forEach(btn => {
+        btn.addEventListener("click", () => {
+          searchQuery = "";
+          document.getElementById("menuSearchInput").value = "";
+          activeCategoryId = btn.dataset.catId;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const titleEl = document.getElementById("activeCategoryTitle");
+      const countEl = document.getElementById("activeCategoryCount");
+
+      let filtered = [];
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase();
+        filtered = appState.items.filter(it =>
+          it.name.toLowerCase().includes(q) || (it.desc && it.desc.toLowerCase().includes(q))
+        );
+        titleEl.textContent = `نتائج البحث: "${searchQuery.trim()}"`;
+      } else {
+        const cat = appState.categories.find(c => c.id === activeCategoryId);
+        titleEl.textContent = cat ? cat.name : "الأصناف";
+        filtered = appState.items.filter(it => it.categoryId === activeCategoryId);
+      }
+
+      countEl.textContent = `${filtered.length} صنف`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:#475569;font-weight:800;">لا توجد أصناف مطابقة</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const sizesHtml = item.sizes.map((sz, idx) => `
+          <button type="button" class="size-btn" ${!item.available ? "disabled" : ""}
+            onclick="addToCart('${escapeHtml(item.id)}', ${idx})">
+            <span class="size-label">${escapeHtml(sz.label)}</span>
+            <span class="size-price">(${formatMoney(sz.price)})</span>
+          </button>
+        `).join("");
+
+        return `
+          <article class="product-card ${!item.available ? "unavailable" : ""}">
+            ${!item.available ? `<span class="unavailable-badge">نفذت الكمية</span>` : ""}
+            <div class="product-card-header">
+              <div class="product-name">${escapeHtml(item.name)}</div>
+              ${item.desc ? `<div class="product-desc">${escapeHtml(item.desc)}</div>` : ""}
+            </div>
+            <div class="product-actions-row">
+              ${sizesHtml}
+              <button type="button" class="card-note-btn" title="إضافة بملاحظة خاصة" ${!item.available ? "disabled" : ""}
+                onclick="openNewItemNoteModal('${escapeHtml(item.id)}')">📝</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // إدارة سلة الطلبات والفاتورة
+    // =========================================================================
+    function addToCart(itemId, sizeIndex, customNote = "") {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item || !item.available) return;
+      const sizeObj = item.sizes[sizeIndex] || item.sizes[0];
+      if (!sizeObj) return;
+
+      const existing = cart.find(c =>
+        c.itemId === item.id && c.sizeLabel === sizeObj.label && (c.note || "") === (customNote || "")
+      );
+
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          uid: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          itemId: item.id,
+          name: item.name,
+          sizeLabel: sizeObj.label,
+          price: Number(sizeObj.price),
+          qty: 1,
+          note: customNote.trim()
+        });
+      }
+
+      renderReceipt();
+      showToast(`✅ تم إضافة: ${item.name} (${sizeObj.label})`);
+    }
+
+    function changeCartQty(index, delta) {
+      if (!cart[index]) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      renderReceipt();
+    }
+
+    function removeCartRow(index) {
+      cart.splice(index, 1);
+      renderReceipt();
+    }
+
+    function calculateTotals() {
+      const subtotal = cart.reduce((sum, row) => sum + row.price * row.qty, 0);
+      const totalQty = cart.reduce((sum, row) => sum + row.qty, 0);
+      const delivery = (orderType === "دليفري" && cart.length > 0) ? Number(appState.settings.deliveryFee || 0) : 0;
+      const discount = cart.length > 0 ? Math.min(subtotal, Number(appState.settings.discount || 0)) : 0;
+      const net = Math.max(0, subtotal + delivery - discount);
+      return { subtotal, totalQty, delivery, discount, net };
+    }
+
+    function renderReceipt() {
+      const tbody = document.getElementById("receiptTableBody");
+      if (!cart.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-cart-msg">السلة فارغة — اضغط على أي حجم أو سعر لإضافة الصنف للفاتورة</td></tr>`;
+      } else {
+        tbody.innerHTML = cart.map((row, idx) => `
+          <tr>
+            <td>
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn plus" onclick="changeCartQty(${idx}, 1)">+</button>
+                <span class="qty-val">${row.qty}</span>
+                <button type="button" class="qty-btn minus" onclick="changeCartQty(${idx}, -1)">-</button>
+              </div>
+            </td>
+            <td style="text-align:right;min-width:85px;">${escapeHtml(row.name)}</td>
+            <td>${escapeHtml(row.sizeLabel)}</td>
+            <td>
+              <button type="button" class="row-note-btn ${row.note ? "has-note" : ""}" onclick="openEditRowNoteModal(${idx})">
+                ${row.note ? escapeHtml(row.note) : "+ ملاحظة"}
+              </button>
+            </td>
+            <td style="direction:ltr;">${formatMoney(row.price)}</td>
+            <td style="direction:ltr;font-weight:900;">${formatMoney(row.price * row.qty)}</td>
+            <td>
+              <button type="button" class="void-row-btn" onclick="removeCartRow(${idx})">✕</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      const totals = calculateTotals();
+      document.getElementById("summarySubtotal").textContent = `${formatMoney(totals.subtotal)} ج.م`;
+      document.getElementById("summaryDelivery").textContent = `${formatMoney(totals.delivery)} ج.م`;
+      document.getElementById("summaryDiscount").textContent = `${formatMoney(totals.discount)} ج.م`;
+      document.getElementById("summaryQty").textContent = totals.totalQty;
+      document.getElementById("summaryNet").textContent = `${formatMoney(totals.net)} ج.م`;
+
+      // Update mobile bar
+      document.getElementById("mobileCartCount").textContent = totals.totalQty;
+      document.getElementById("mobileCartTotal").textContent = `${formatMoney(totals.net)} ج.م`;
+    }
+
+    // =========================================================================
+    // نافذة الملاحظات والتخصيص
+    // =========================================================================
+    function openNewItemNoteModal(itemId) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item || !item.available) return;
+
+      noteModalContext = { mode: "new", itemId };
+      document.getElementById("noteModalTitle").textContent = `تخصيص: ${item.name}`;
+      const sizeWrap = document.getElementById("noteModalSizeWrap");
+      const sizeSel = document.getElementById("noteModalSizeSelect");
+      sizeWrap.style.display = "flex";
+      sizeSel.innerHTML = item.sizes.map((s, idx) =>
+        `<option value="${idx}">${escapeHtml(s.label)} (${formatMoney(s.price)} ج.م)</option>`
+      ).join("");
+      document.getElementById("noteModalInput").value = "";
+      openModal("noteModal");
+    }
+
+    function openEditRowNoteModal(cartIndex) {
+      const row = cart[cartIndex];
+      if (!row) return;
+      noteModalContext = { mode: "edit", cartIndex };
+      document.getElementById("noteModalTitle").textContent = `ملاحظة لـ: ${row.name} (${row.sizeLabel})`;
+      document.getElementById("noteModalSizeWrap").style.display = "none";
+      document.getElementById("noteModalInput").value = row.note || "";
+      openModal("noteModal");
+    }
+
+    document.querySelectorAll(".note-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const input = document.getElementById("noteModalInput");
+        const val = chip.dataset.chip;
+        input.value = input.value.trim() ? `${input.value.trim()}، ${val}` : val;
+      });
+    });
+
+    document.getElementById("saveNoteModalBtn").addEventListener("click", () => {
+      const note = document.getElementById("noteModalInput").value.trim();
+      if (!noteModalContext) return;
+
+      if (noteModalContext.mode === "new") {
+        const sizeIndex = Number(document.getElementById("noteModalSizeSelect").value || 0);
+        addToCart(noteModalContext.itemId, sizeIndex, note);
+      } else if (noteModalContext.mode === "edit") {
+        if (cart[noteModalContext.cartIndex]) {
+          cart[noteModalContext.cartIndex].note = note;
+          renderReceipt();
+          showToast("تم تحديث الملاحظة");
+        }
+      }
+      closeModal("noteModal");
+    });
+
+    // =========================================================================
+    // نوع الطلب وطريقة الدفع وإتمام الطلب عبر واتساب
+    // =========================================================================
+    document.querySelectorAll(".order-type-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".order-type-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        orderType = btn.dataset.type;
+        document.getElementById("receiptOrderTypeBadge").textContent = orderType;
+
+        const addrLabel = document.getElementById("addressLabel");
+        const addrInput = document.getElementById("custAddress");
+        if (orderType === "دليفري") {
+          addrLabel.textContent = "عنوان التوصيل بالتفصيل *";
+          addrInput.placeholder = "المنطقة - الشارع - رقم العقار - الدور والشقة";
+        } else if (orderType === "صالة") {
+          addrLabel.textContent = "رقم الطاولة (اختياري)";
+          addrInput.placeholder = "مثال: طاولة رقم 4";
+        } else {
+          addrLabel.textContent = "العنوان / وقت الاستلام (اختياري للتيك أواي)";
+          addrInput.placeholder = "مثال: الاستلام خلال 20 دقيقة";
+        }
+        renderReceipt();
+      });
+    });
+
+    document.querySelectorAll(".pay-option").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pay-option").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        paymentMethod = btn.dataset.payment;
+        const instaBox = document.getElementById("instapayBox");
+        if (paymentMethod === "تحويل إنستا باي") {
+          instaBox.classList.add("show");
+        } else {
+          instaBox.classList.remove("show");
+        }
+      });
+    });
+
+    document.getElementById("copyInstapayBtn").addEventListener("click", async () => {
+      const num = appState.settings.instapayNumber;
+      try {
+        await navigator.clipboard.writeText(num);
+        showToast(`📋 تم نسخ رقم إنستا باي: ${num}`);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = num;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast(`📋 تم نسخ رقم إنستا باي: ${num}`);
+      }
+    });
+
+    document.getElementById("voidAllBtn").addEventListener("click", () => {
+      if (!cart.length) return;
+      if (confirm("هل تريد مسح جميع الأصناف من الفاتورة الحالية؟")) {
+        cart = [];
+        renderReceipt();
+        showToast("تم تفريغ الفاتورة");
+      }
+    });
+
+    document.getElementById("whatsappCheckoutBtn").addEventListener("click", () => {
+      if (!appState.settings.isOpen) {
+        showToast("⚠️ عذراً، المطعم مغلق مؤقتاً لاستقبال الطلبات الآن", true);
+        return;
+      }
+      if (!cart.length) {
+        showToast("⚠️ السلة فارغة! أضف أصنافاً أولاً", true);
+        return;
+      }
+
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const notes = document.getElementById("custNotes").value.trim();
+
+      if (!name) {
+        showToast("⚠️ يرجى إدخال اسم العميل", true);
+        document.getElementById("custName").focus();
+        return;
+      }
+      if (!phone || phone.length < 8) {
+        showToast("⚠️ يرجى إدخال رقم هاتف صحيح", true);
+        document.getElementById("custPhone").focus();
+        return;
+      }
+      if (orderType === "دليفري" && !address) {
+        showToast("⚠️ يرجى إدخال عنوان التوصيل بالتفصيل", true);
+        document.getElementById("custAddress").focus();
+        return;
+      }
+
+      const totals = calculateTotals();
+      const orderNum = "BA-" + String(Date.now()).slice(-5);
+      const nowStr = new Date().toLocaleString("ar-EG");
+
+      // تسجيل الطلب في سجل المبيعات اليومي
+      const orderRecord = {
+        id: orderNum,
+        timestamp: new Date().toISOString(),
+        timeStr: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
+        customerName: name,
+        customerPhone: phone,
+        address,
+        orderType,
+        paymentMethod,
+        itemsCount: totals.totalQty,
+        itemsSummary: cart.map(c => `${c.qty}x ${c.name} (${c.sizeLabel})`).join("، "),
+        subtotal: totals.subtotal,
+        delivery: totals.delivery,
+        discount: totals.discount,
+        net: totals.net
+      };
+      appState.orders.unshift(orderRecord);
+      saveState();
+
+      // بناء رسالة الواتساب المنسقة
+      let msg = `*🧾 طلب جديد - ${appState.settings.storeName}*\n`;
+      msg += `*رقم الطلب:* ${orderNum}\n`;
+      msg += `*التوقيت:* ${nowStr}\n`;
+      msg += `*نوع الطلب:* ${orderType}\n`;
+      msg += `------------------------------\n`;
+      msg += `*👤 بيانات العميل:*\n`;
+      msg += `• الاسم: ${name}\n`;
+      msg += `• الهاتف: ${phone}\n`;
+      if (address) msg += `• العنوان/الطاولة: ${address}\n`;
+      if (notes) msg += `• ملاحظات عامة: ${notes}\n`;
+      msg += `------------------------------\n`;
+      msg += `*🍔 الأصناف المطلوبة:*\n`;
+
+      cart.forEach((row, i) => {
+        msg += `${i + 1}. *${row.name}* (${row.sizeLabel}) × ${row.qty} = ${formatMoney(row.price * row.qty)} ج.م\n`;
+        if (row.note) msg += `   ↳ ملاحظة: ${row.note}\n`;
+      });
+
+      msg += `------------------------------\n`;
+      msg += `• الإجمالي: ${formatMoney(totals.subtotal)} ج.م\n`;
+      if (totals.delivery > 0) msg += `• خدمة التوصيل: ${formatMoney(totals.delivery)} ج.م\n`;
+      if (totals.discount > 0) msg += `• الخصم: ${formatMoney(totals.discount)} ج.م\n`;
+      msg += `*💰 الصافي المطلوب: ${formatMoney(totals.net)} ج.م*\n`;
+      msg += `------------------------------\n`;
+      msg += `*💳 طريقة الدفع:* ${paymentMethod}\n`;
+      if (paymentMethod === "تحويل إنستا باي") {
+        msg += `• رقم التحويل: ${appState.settings.instapayNumber}\n`;
+        msg += `• *(مرفق سكرين شوت التحويل مع هذه الرسالة)*\n`;
+      }
+
+      let waDigits = String(appState.settings.whatsappNumber || WHATSAPP_NUMBER).replace(/\D/g, "");
+      if (waDigits.startsWith("01") && waDigits.length === 11) {
+        waDigits = "2" + waDigits;
+      }
+
+      const url = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+      showToast("🚀 تم تسجيل الطلب وفتح واتساب للإرسال");
+    });
+
+    // =========================================================================
+    // البحث والتنقل على الموبايل
+    // =========================================================================
+    document.getElementById("menuSearchInput").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderCategories();
+      renderProducts();
+    });
+
+    document.getElementById("mobileCartBar").addEventListener("click", () => {
+      document.getElementById("receiptPanel").classList.add("mobile-open");
+    });
+
+    document.getElementById("closeMobileReceiptBtn").addEventListener("click", () => {
+      document.getElementById("receiptPanel").classList.remove("mobile-open");
+    });
+
+    // =========================================================================
+    // النوافذ المنبثقة (Modals) ولوحة التحكم
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    document.getElementById("openAdminLoginBtn").addEventListener("click", () => {
+      document.getElementById("adminPinInput").value = "";
+      openModal("adminLoginModal");
+      setTimeout(() => document.getElementById("adminPinInput").focus(), 100);
+    });
+
+    function verifyAdminPin() {
+      const entered = document.getElementById("adminPinInput").value.trim();
+      if (entered === String(appState.settings.adminPin || "1234")) {
+        closeModal("adminLoginModal");
+        populateAdminDashboard();
+        openModal("adminDashboardModal");
+      } else {
+        showToast("❌ الرقم السري غير صحيح", true);
+      }
+    }
+
+    document.getElementById("submitPinBtn").addEventListener("click", verifyAdminPin);
+    document.getElementById("adminPinInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") verifyAdminPin();
+    });
+
+    // Admin Tabs
+    document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".admin-section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function populateAdminDashboard() {
+      renderAdminCategories();
+      renderAdminItemsTable();
+      loadAdminSettingsForm();
+      renderAdminOrders();
+    }
+
+    function renderAdminCategories() {
+      const pills = document.getElementById("adminCategoryPills");
+      const itemCatSel = document.getElementById("adminItemCategory");
+      const filterCatSel = document.getElementById("adminFilterCategory");
+
+      pills.innerHTML = appState.categories.map(c => `
+        <span style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #94a3b8;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700;">
+          ${escapeHtml(c.name)}
+          <button type="button" onclick="editCategoryPrompt('${escapeHtml(c.id)}')" style="border:none;background:none;cursor:pointer;" title="تعديل">✏️</button>
+          <button type="button" onclick="deleteCategory('${escapeHtml(c.id)}')" style="border:none;background:none;cursor:pointer;color:#dc2626;" title="حذف">🗑️</button>
+        </span>
+      `).join("");
+
+      const opts = appState.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+      itemCatSel.innerHTML = opts;
+      filterCatSel.innerHTML = `<option value="all">جميع الأقسام (${appState.items.length})</option>` + opts;
+    }
+
+    document.getElementById("addCategoryBtn").addEventListener("click", () => {
+      const name = document.getElementById("newCategoryName").value.trim();
+      if (!name) return showToast("⚠️ اكتب اسم القسم", true);
+      appState.categories.push({ id: "cat_" + Date.now(), name });
+      document.getElementById("newCategoryName").value = "";
+      saveState();
+      renderCategories();
+      renderAdminCategories();
+      showToast("✅ تم إضافة القسم");
+    });
+
+    function editCategoryPrompt(catId) {
+      const cat = appState.categories.find(c => c.id === catId);
+      if (!cat) return;
+      const newName = prompt("تعديل اسم القسم:", cat.name);
+      if (newName && newName.trim()) {
+        cat.name = newName.trim();
+        saveState();
+        renderCategories();
+        renderProducts();
+        renderAdminCategories();
+        renderAdminItemsTable();
+        showToast("✅ تم تعديل القسم");
+      }
+    }
+
+    function deleteCategory(catId) {
+      if (appState.categories.length <= 1) return showToast("⚠️ يجب بقاء قسم واحد على الأقل", true);
+      const count = appState.items.filter(i => i.categoryId === catId).length;
+      if (!confirm(`هل تريد حذف هذا القسم؟ (يحتوي على ${count} صنف سيتم حذفها أيضاً)`)) return;
+      appState.categories = appState.categories.filter(c => c.id !== catId);
+      appState.items = appState.items.filter(i => i.categoryId !== catId);
+      if (activeCategoryId === catId) activeCategoryId = appState.categories[0].id;
+      saveState();
+      renderCategories();
+      renderProducts();
+      renderAdminCategories();
+      renderAdminItemsTable();
+      showToast("تم حذف القسم");
+    }
+
+    document.getElementById("adminFilterCategory").addEventListener("change", renderAdminItemsTable);
+
+    function renderAdminItemsTable() {
+      const filterCat = document.getElementById("adminFilterCategory").value || "all";
+      const tbody = document.getElementById("adminItemsTableBody");
+      const list = filterCat === "all" ? appState.items : appState.items.filter(i => i.categoryId === filterCat);
+
+      tbody.innerHTML = list.map(item => {
+        const cat = appState.categories.find(c => c.id === item.categoryId);
+        const pricesText = item.sizes.map(s => `${escapeHtml(s.label)}: ${s.price} ج`).join(" | ");
+        return `
+          <tr>
+            <td><strong>${escapeHtml(item.name)}</strong>${item.desc ? `<div style="font-size:10.5px;color:#64748b;">${escapeHtml(item.desc)}</div>` : ""}</td>
+            <td>${escapeHtml(cat ? cat.name : "-")}</td>
+            <td>${pricesText}</td>
+            <td>
+              <button type="button" class="btn ${item.available ? "btn-primary" : "btn-danger"}" style="padding:3px 8px;font-size:11px;"
+                onclick="toggleItemAvail('${escapeHtml(item.id)}')">
+                ${item.available ? "متاح" : "نفذت"}
+              </button>
+            </td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-amber" style="padding:3px 8px;font-size:11px;" onclick="editAdminItem('${escapeHtml(item.id)}')">تعديل</button>
+              <button type="button" class="btn btn-danger" style="padding:3px 8px;font-size:11px;" onclick="deleteAdminItem('${escapeHtml(item.id)}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function toggleItemAvail(itemId) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.available = !item.available;
+      saveState();
+      renderProducts();
+      renderAdminItemsTable();
+    }
+
+    function editAdminItem(itemId) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+      document.getElementById("editItemId").value = item.id;
+      document.getElementById("itemFormHeading").textContent = `✏️ تعديل الصنف: ${item.name}`;
+      document.getElementById("adminItemCategory").value = item.categoryId;
+      document.getElementById("adminItemName").value = item.name;
+      document.getElementById("adminItemDesc").value = item.desc || "";
+      document.getElementById("adminItemAvailable").value = String(item.available);
+
+      document.getElementById("adminSize1Label").value = item.sizes[0]?.label || "وسط";
+      document.getElementById("adminSize1Price").value = item.sizes[0]?.price ?? "";
+      document.getElementById("adminSize2Label").value = item.sizes[1]?.label || "";
+      document.getElementById("adminSize2Price").value = item.sizes[1]?.price ?? "";
+      document.getElementById("adminItemName").focus();
+    }
+
+    function resetAdminItemForm() {
+      document.getElementById("editItemId").value = "";
+      document.getElementById("itemFormHeading").textContent = "➕ إضافة / تعديل صنف";
+      document.getElementById("adminItemName").value = "";
+      document.getElementById("adminItemDesc").value = "";
+      document.getElementById("adminItemAvailable").value = "true";
+      document.getElementById("adminSize1Label").value = "وسط";
+      document.getElementById("adminSize1Price").value = "";
+      document.getElementById("adminSize2Label").value = "كبير";
+      document.getElementById("adminSize2Price").value = "";
+    }
+
+    document.getElementById("resetAdminItemFormBtn").addEventListener("click", resetAdminItemForm);
+
+    document.getElementById("saveAdminItemBtn").addEventListener("click", () => {
+      const editId = document.getElementById("editItemId").value;
+      const categoryId = document.getElementById("adminItemCategory").value;
+      const name = document.getElementById("adminItemName").value.trim();
+      const desc = document.getElementById("adminItemDesc").value.trim();
+      const available = document.getElementById("adminItemAvailable").value === "true";
+
+      const s1Label = document.getElementById("adminSize1Label").value.trim() || "السعر";
+      const s1Price = parseFloat(document.getElementById("adminSize1Price").value);
+      const s2Label = document.getElementById("adminSize2Label").value.trim() || "كبير";
+      const s2PriceRaw = document.getElementById("adminSize2Price").value;
+      const s2Price = s2PriceRaw !== "" ? parseFloat(s2PriceRaw) : NaN;
+
+      if (!name || isNaN(s1Price) || s1Price < 0) {
+        return showToast("⚠️ يرجى إدخال اسم الصنف والسعر الأول بشكل صحيح", true);
+      }
+
+      const sizes = [{ label: s1Label, price: s1Price }];
+      if (!isNaN(s2Price) && s2Price >= 0) {
+        sizes.push({ label: s2Label, price: s2Price });
+      }
+
+      if (editId) {
+        const idx = appState.items.findIndex(i => i.id === editId);
+        if (idx !== -1) {
+          appState.items[idx] = { id: editId, categoryId, name, desc, available, sizes };
+        }
+        showToast("✅ تم تحديث الصنف");
+      } else {
+        appState.items.unshift({ id: "it_" + Date.now(), categoryId, name, desc, available, sizes });
+        showToast("✅ تم إضافة الصنف الجديد");
+      }
+
+      saveState();
+      resetAdminItemForm();
+      renderProducts();
+      renderAdminItemsTable();
+    });
+
+    function deleteAdminItem(itemId) {
+      if (!confirm("هل تريد حذف هذا الصنف نهائياً؟")) return;
+      appState.items = appState.items.filter(i => i.id !== itemId);
+      saveState();
+      renderProducts();
+      renderAdminItemsTable();
+      showToast("تم حذف الصنف");
+    }
+
+    // Settings Tab
+    function loadAdminSettingsForm() {
+      const s = appState.settings;
+      document.getElementById("setStoreName").value = s.storeName;
+      document.getElementById("setStoreAddress").value = s.storeAddress;
+      document.getElementById("setWhatsapp").value = s.whatsappNumber;
+      document.getElementById("setInstapay").value = s.instapayNumber;
+      document.getElementById("setDeliveryFee").value = s.deliveryFee;
+      document.getElementById("setDiscount").value = s.discount;
+      document.getElementById("setStoreOpen").value = String(s.isOpen);
+      document.getElementById("setAdminPin").value = s.adminPin;
+    }
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      let wa = document.getElementById("setWhatsapp").value.trim().replace(/\D/g, "");
+      if (wa.startsWith("01") && wa.length === 11) wa = "2" + wa;
+
+      appState.settings = {
+        storeName: document.getElementById("setStoreName").value.trim() || "بابا علي",
+        storeAddress: document.getElementById("setStoreAddress").value.trim(),
+        whatsappNumber: wa || WHATSAPP_NUMBER,
+        instapayNumber: document.getElementById("setInstapay").value.trim() || "01151451784",
+        deliveryFee: Math.max(0, Number(document.getElementById("setDeliveryFee").value || 0)),
+        discount: Math.max(0, Number(document.getElementById("setDiscount").value || 0)),
+        isOpen: document.getElementById("setStoreOpen").value === "true",
+        adminPin: document.getElementById("setAdminPin").value.trim() || "1234"
+      };
+      saveState();
+      applyHeaderSettings();
+      renderReceipt();
+      showToast("💾 تم حفظ الإعدادات بنجاح");
+    });
+
+    // Orders & Sales Tab
+    function renderAdminOrders() {
+      const orders = appState.orders || [];
+      const totalRev = orders.reduce((s, o) => s + Number(o.net || 0), 0);
+      const cashRev = orders.filter(o => o.paymentMethod === "كاش عند الاستلام").reduce((s, o) => s + Number(o.net || 0), 0);
+      const instaRev = orders.filter(o => o.paymentMethod === "تحويل إنستا باي").reduce((s, o) => s + Number(o.net || 0), 0);
+
+      document.getElementById("kpiTotalRevenue").textContent = `${formatMoney(totalRev)} ج.م`;
+      document.getElementById("kpiOrderCount").textContent = orders.length;
+      document.getElementById("kpiCashTotal").textContent = `${formatMoney(cashRev)} ج.م`;
+      document.getElementById("kpiInstaTotal").textContent = `${formatMoney(instaRev)} ج.م`;
+
+      const tbody = document.getElementById("adminOrdersTableBody");
+      if (!orders.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#64748b;">لا توجد طلبات مسجلة في الوردية الحالية</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td><strong>${escapeHtml(o.id)}</strong></td>
+          <td>${escapeHtml(o.timeStr || "")}</td>
+          <td>${escapeHtml(o.customerName)}<br><small style="color:#64748b;">${escapeHtml(o.customerPhone)}</small></td>
+          <td>${escapeHtml(o.orderType)}</td>
+          <td>${escapeHtml(o.paymentMethod)}</td>
+          <td style="max-width:220px;">${escapeHtml(o.itemsSummary)}</td>
+          <td style="font-weight:900;color:#16a34a;">${formatMoney(o.net)} ج.م</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("resetDailyShiftBtn").addEventListener("click", () => {
+      if (!confirm("هل أنت متأكد من تصفير الوردية ومسح جميع الطلبات المسجلة؟")) return;
+      appState.orders = [];
+      saveState();
+      renderAdminOrders();
+      showToast("تم تصفير الوردية");
+    });
+
+    // Backup & Restore Tab
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `baba-ali-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("⬇️ تم تصدير النسخة الاحتياطية");
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!Array.isArray(imported.categories) || !Array.isArray(imported.items)) {
+            throw new Error("Invalid format");
+          }
+          appState = {
+            categories: imported.categories,
+            items: imported.items,
+            settings: { ...DEFAULT_SETTINGS, ...(imported.settings || {}) },
+            orders: Array.isArray(imported.orders) ? imported.orders : []
+          };
+          activeCategoryId = appState.categories[0]?.id || "";
+          saveState();
+          applyHeaderSettings();
+          renderCategories();
+          renderProducts();
+          renderReceipt();
+          populateAdminDashboard();
+          showToast("✅ تم استيراد النسخة الاحتياطية بنجاح");
+        } catch {
+          showToast("❌ ملف غير صالح", true);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("restoreDefaultMenuBtn").addEventListener("click", () => {
+      if (!confirm("سيتم استعادة المنيو والأسعار الافتراضية من القائمة الأصلية. هل تريد المتابعة؟")) return;
+      appState.categories = structuredClone(DEFAULT_CATEGORIES);
+      appState.items = structuredClone(DEFAULT_ITEMS);
+      activeCategoryId = appState.categories[0].id;
+      saveState();
+      renderCategories();
+      renderProducts();
+      populateAdminDashboard();
+      showToast("♻️ تم استعادة المنيو الافتراضي");
+    });
+
+    // =========================================================================
+    // Toast Helper
+    // =========================================================================
+    function showToast(message, isError = false) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `toast ${isError ? "error" : ""}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 2600);
+    }
+
+    // =========================================================================
+    // التشغيل المبدئي
+    // =========================================================================
+    applyHeaderSettings();
+    renderCategories();
+    renderProducts();
+    renderReceipt();
+  </script>
+</body>
+</html>
+```
