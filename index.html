@@ -1,4 +1,3 @@
-html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -177,7 +176,8 @@ html
     .header-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .pos-clock {
@@ -199,6 +199,27 @@ html
     .pos-clock .date {
       font-size: 10px;
       color: #94a3b8;
+    }
+
+    .music-toggle-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .music-toggle-btn.playing {
+      background: #15803d;
+      border-color: #22c55e;
+      color: #fff;
     }
 
     .admin-trigger-btn {
@@ -1317,6 +1338,9 @@ html
         <div class="time" id="clockTime">--:--:--</div>
         <div class="date" id="clockDate">--/--/----</div>
       </div>
+      <button type="button" class="music-toggle-btn" id="musicToggleBtn" title="تشغيل أو كتم الموسيقى الهادئة">
+        🔇 موسيقى
+      </button>
       <button type="button" class="admin-trigger-btn" id="openAdminLoginBtn" title="لوحة التحكم">
         ⚙️ <span>الإدارة</span>
       </button>
@@ -1734,6 +1758,11 @@ html
       </div>
     </div>
   </div>
+
+  <!-- ================= AMBIENT BACKGROUND MUSIC PLAYER ================= -->
+  <audio id="bgMusic" loop preload="auto" playsinline>
+    <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg" />
+  </audio>
 
   <script>
     // =========================================================================
@@ -2814,6 +2843,73 @@ html
     }
 
     // =========================================================================
+    // مشغل الموسيقى الهادئة — تشغيل تلقائي مع أول لمسة + زر تحكم
+    // =========================================================================
+    (function initAmbientMusic() {
+      const bgMusic = document.getElementById("bgMusic");
+      const musicBtn = document.getElementById("musicToggleBtn");
+      if (!bgMusic || !musicBtn) return;
+
+      bgMusic.volume = 0.25; // مستوى صوت هادئ ومريح (25%)
+      let userPausedManually = false;
+
+      function updateMusicUi() {
+        const playing = !bgMusic.paused && !bgMusic.muted;
+        if (playing) {
+          musicBtn.innerHTML = "🔊 موسيقى";
+          musicBtn.classList.add("playing");
+        } else {
+          musicBtn.innerHTML = "🔇 موسيقى";
+          musicBtn.classList.remove("playing");
+        }
+      }
+
+      async function playQuietMusic() {
+        if (userPausedManually) return;
+        try {
+          bgMusic.muted = false;
+          await bgMusic.play();
+          updateMusicUi();
+        } catch (e) {
+          updateMusicUi();
+        }
+      }
+
+      // محاولة فورية عند فتح المنيو (تنجح في المتصفحات التي تسمح بذلك)
+      window.addEventListener("DOMContentLoaded", playQuietMusic);
+      window.addEventListener("load", playQuietMusic);
+
+      // تشغيل أوتوماتيكي فوري مع أول لمسة أو ضغطة يقوم بها العميل على المنيو
+      const unlockEvents = ["pointerdown", "touchstart", "click", "keydown"];
+      function handleFirstTouch() {
+        if (bgMusic.paused && !userPausedManually) {
+          playQuietMusic();
+        }
+        unlockEvents.forEach((evt) => document.removeEventListener(evt, handleFirstTouch));
+      }
+
+      unlockEvents.forEach((evt) => {
+        document.addEventListener(evt, handleFirstTouch, { passive: true });
+      });
+
+      // زر التشغيل والكتم اليدوي في الهيدر
+      musicBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (bgMusic.paused) {
+          userPausedManually = false;
+          playQuietMusic();
+        } else {
+          bgMusic.pause();
+          userPausedManually = true;
+          updateMusicUi();
+        }
+      });
+
+      bgMusic.addEventListener("play", updateMusicUi);
+      bgMusic.addEventListener("pause", updateMusicUi);
+    })();
+
+    // =========================================================================
     // التشغيل المبدئي
     // =========================================================================
     applyHeaderSettings();
@@ -2823,4 +2919,3 @@ html
   </script>
 </body>
 </html>
-```
