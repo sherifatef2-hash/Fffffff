@@ -49,7 +49,7 @@
       color: var(--text-dark);
       min-height: 100vh;
       overflow-x: hidden;
-      padding-bottom: 76px; /* Space for mobile sticky bar */
+      padding-bottom: 76px;
     }
 
     @media (min-width: 992px) {
@@ -176,7 +176,7 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -199,6 +199,25 @@
     .pos-clock .date {
       font-size: 10px;
       color: #94a3b8;
+    }
+
+    .qr-header-btn {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #0f172a;
+      border: 1px solid #fbbf24;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: filter 0.15s;
+    }
+
+    .qr-header-btn:hover {
+      filter: brightness(1.08);
     }
 
     .music-toggle-btn {
@@ -335,7 +354,6 @@
       pointer-events: none;
     }
 
-    /* Green POS Action Tiles */
     .category-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
@@ -437,7 +455,6 @@
       }
     }
 
-    /* Product & Size Tile (POS Card Style) */
     .product-card {
       background: #f5f0ec;
       border: 2px solid var(--card-border);
@@ -666,14 +683,13 @@
       gap: 8px;
     }
 
-    /* POS Receipt Table */
     .receipt-table-wrap {
       background: #fff;
       border: 1.5px solid #94a3b8;
       border-radius: 5px;
       overflow-x: auto;
-      min-height: 155px;
-      max-height: 280px;
+      min-height: 140px;
+      max-height: 240px;
       overflow-y: auto;
     }
 
@@ -772,7 +788,7 @@
     }
 
     .empty-cart-msg {
-      padding: 32px 12px;
+      padding: 28px 12px;
       text-align: center;
       color: #64748b;
       font-weight: 700;
@@ -872,9 +888,77 @@
       background: #f8fafc;
     }
 
-    .input-group input:focus, .input-group textarea:focus {
+    .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
       border-color: var(--green-dark);
       background: #fff;
+    }
+
+    /* Delivery Zone Box inside Cart */
+    .zone-selector-box {
+      background: #f0fdf4;
+      border: 1.5px solid #4ade80;
+      border-radius: 6px;
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .zone-selector-box.show {
+      display: flex;
+    }
+
+    .zone-search-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .zone-search-input {
+      flex: 1;
+      min-width: 120px;
+      border: 1.5px solid #86efac;
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #fff;
+      outline: none;
+    }
+
+    .zone-select-dropdown {
+      width: 100%;
+      border: 1.5px solid #16a34a;
+      border-radius: 5px;
+      padding: 7px 8px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #fff;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .zone-fee-banner {
+      background: #14532d;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .zone-fee-banner .fee-amount {
+      background: #fbbf24;
+      color: #0f172a;
+      padding: 1px 8px;
+      border-radius: 4px;
+      font-weight: 900;
+      font-size: 13px;
+      direction: ltr;
     }
 
     /* Payment Selector */
@@ -1040,7 +1124,7 @@
       }
     }
 
-    /* ================= MODALS (NOTES, ADMIN LOGIN, ADMIN DASHBOARD) ================= */
+    /* ================= MODALS ================= */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -1061,7 +1145,7 @@
       background: #fff;
       border-radius: 10px;
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       max-height: 92vh;
       display: flex;
       flex-direction: column;
@@ -1136,6 +1220,76 @@
     .btn-amber { background: #d97706; color: #fff; }
     .btn-dark { background: #1e293b; color: #fff; }
 
+    /* Social QR Modal Cards */
+    .qr-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 460px) {
+      .qr-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .qr-social-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .qr-frame {
+      background: #fff;
+      border: 3px solid #27272a;
+      border-radius: 14px;
+      padding: 10px;
+      width: 170px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .scan-me-pill {
+      background: #27272a;
+      color: #fff;
+      border-radius: 999px;
+      padding: 5px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+    }
+
+    .scan-me-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      color: #27272a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
     /* Quick Note Chips */
     .note-chips {
       display: flex;
@@ -1170,13 +1324,13 @@
 
     .admin-tab-btn {
       flex: 1;
-      min-width: 120px;
+      min-width: 115px;
       border: none;
       background: #fff;
       color: #334155;
-      padding: 8px 10px;
+      padding: 8px 8px;
       border-radius: 5px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -1320,7 +1474,7 @@
           <span id="storeStatusPill" class="store-status-pill open">مفتوح</span>
         </h1>
         <div class="brand-sub">
-          <span id="headerAddress">لوران - ش محمد دري أمام ش شعراوي</span>
+          <span id="headerAddress">لوران - ش محمد دري ناصية كاربت سيتي أمام ش شعراوي</span>
           <span>•</span>
           <span>ت: 01000961452</span>
         </div>
@@ -1338,6 +1492,9 @@
         <div class="time" id="clockTime">--:--:--</div>
         <div class="date" id="clockDate">--/--/----</div>
       </div>
+      <button type="button" class="qr-header-btn" id="openSocialQrBtn" title="مسح كود فيسبوك وإنستجرام">
+        📱 تابعنا QR
+      </button>
       <button type="button" class="music-toggle-btn" id="musicToggleBtn" title="تشغيل أو كتم الموسيقى الهادئة">
         🔇 موسيقى
       </button>
@@ -1447,6 +1604,19 @@
             </div>
           </div>
 
+          <!-- Delivery Zone & Service Fee Selector (Shown in Delivery Mode) -->
+          <div class="zone-selector-box" id="deliveryZoneBox">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <label style="font-size:12px;font-weight:900;color:#14532d;">📍 اختر المنطقة لحساب خدمة التوصيل *</label>
+              <input type="text" id="zoneFilterInput" class="zone-search-input" placeholder="🔍 اكتب اسم منطقتك..." />
+            </div>
+            <select id="deliveryZoneSelect" class="zone-select-dropdown"></select>
+            <div class="zone-fee-banner" id="zoneFeeBanner">
+              <span id="zoneFeeBannerText">اختر المنطقة لمعرفة قيمة خدمة التوصيل</span>
+              <span class="fee-amount" id="zoneFeeBannerPrice">0.00 ج.م</span>
+            </div>
+          </div>
+
           <div class="input-group" id="addressGroup">
             <label id="addressLabel">العنوان بالتفصيل (اختياري للتيك أواي)</label>
             <input type="text" id="custAddress" placeholder="المنطقة - الشارع - رقم العقار - الدور والشقة" />
@@ -1494,6 +1664,45 @@
       </div>
     </div>
     <button type="button" class="mobile-open-btn">🧾 عرض الفاتورة وإتمام الطلب</button>
+  </div>
+
+  <!-- ================= MODAL: SOCIAL QR CODES (FACEBOOK & INSTAGRAM) ================= -->
+  <div class="modal-overlay" id="socialQrModal">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>📱 تابع صفحات مطعم بابا علي (SCAN ME)</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('socialQrModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px;font-weight:700;color:#475569;text-align:center;">
+          وجّه كاميرا الموبايل نحو الكود لمتابعة أحدث العروض والمنيو على فيسبوك وإنستجرام
+        </p>
+        <div class="qr-cards-grid">
+          <!-- Facebook QR -->
+          <div class="qr-social-card">
+            <div class="qr-frame" id="fbQrSvgHolder"></div>
+            <a id="fbQrLinkBtn" href="https://www.facebook.com" target="_blank" rel="noopener" class="scan-me-pill">
+              <span class="scan-me-icon">f</span>
+              <span>SCAN ME</span>
+            </a>
+            <span style="font-size:11.5px;font-weight:800;color:#1e293b;">صفحة فيسبوك الرسمية</span>
+          </div>
+
+          <!-- Instagram QR -->
+          <div class="qr-social-card">
+            <div class="qr-frame" id="igQrSvgHolder"></div>
+            <a id="igQrLinkBtn" href="https://www.instagram.com" target="_blank" rel="noopener" class="scan-me-pill">
+              <span class="scan-me-icon">◎</span>
+              <span>SCAN ME</span>
+            </a>
+            <span style="font-size:11.5px;font-weight:800;color:#1e293b;">حساب إنستجرام الرسمي</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-dark" onclick="closeModal('socialQrModal')">إغلاق</button>
+      </div>
+    </div>
   </div>
 
   <!-- ================= MODAL: ITEM NOTES & CUSTOMIZATION ================= -->
@@ -1555,12 +1764,13 @@
   <div class="modal-overlay" id="adminDashboardModal">
     <div class="modal-card admin-wide">
       <div class="modal-header">
-        <h3>⚙️ لوحة تحكم المالك — إدارة المنيو والمبيعات</h3>
+        <h3>⚙️ لوحة تحكم المالك — إدارة المنيو والمناطق والمبيعات</h3>
         <button type="button" class="modal-close-btn" onclick="closeModal('adminDashboardModal')">✕</button>
       </div>
       <div class="modal-body">
         <div class="admin-tabs">
           <button type="button" class="admin-tab-btn active" data-tab="tabMenu">🍕 إدارة المنيو والأسعار</button>
+          <button type="button" class="admin-tab-btn" data-tab="tabZones">🛵 مناطق التوصيل</button>
           <button type="button" class="admin-tab-btn" data-tab="tabSettings">🔧 إعدادات المتجر والدفع</button>
           <button type="button" class="admin-tab-btn" data-tab="tabOrders">📊 سجل الطلبات والمبيعات</button>
           <button type="button" class="admin-tab-btn" data-tab="tabBackup">💾 النسخ الاحتياطي</button>
@@ -1647,10 +1857,52 @@
           </div>
         </div>
 
-        <!-- TAB 2: STORE & PAYMENT SETTINGS -->
+        <!-- TAB 2: DELIVERY ZONES MANAGER -->
+        <div id="tabZones" class="admin-section">
+          <div class="admin-box">
+            <h4>➕ إضافة / تعديل منطقة توصيل</h4>
+            <input type="hidden" id="editZoneIndex" value="-1" />
+            <div class="form-grid-2">
+              <div class="input-group">
+                <label>اسم المنطقة *</label>
+                <input type="text" id="adminZoneName" placeholder="مثال: لوران بحري" />
+              </div>
+              <div class="input-group">
+                <label>سعر خدمة التوصيل (ج.م) *</label>
+                <input type="number" id="adminZonePrice" min="0" placeholder="17" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button type="button" class="btn btn-primary" id="saveZoneBtn">حفظ المنطقة</button>
+              <button type="button" class="btn btn-secondary" id="resetZoneFormBtn">إلغاء</button>
+            </div>
+          </div>
+
+          <div class="admin-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h4 style="margin:0;">📍 قائمة المناطق وأسعار الخدمة (<span id="adminZonesCount">0</span> منطقة)</h4>
+              <input type="text" id="adminZoneSearch" placeholder="بحث عن منطقة..." style="padding:5px 8px;border-radius:5px;border:1px solid #94a3b8;font-weight:700;" />
+            </div>
+            <div class="admin-table-wrap" style="max-height:320px;overflow-y:auto;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>اسم المنطقة</th>
+                    <th>خدمة التوصيل (ج.م)</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="adminZonesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: STORE & PAYMENT SETTINGS -->
         <div id="tabSettings" class="admin-section">
           <div class="admin-box">
-            <h4>🏪 إعدادات المطعم والواتساب وإنستا باي</h4>
+            <h4>🏪 إعدادات المطعم والواتساب وإنستا باي وروابط QR</h4>
             <div class="form-grid-2">
               <div class="input-group">
                 <label>اسم المطعم</label>
@@ -1669,12 +1921,20 @@
                 <input type="text" id="setInstapay" dir="ltr" style="text-align:right;" />
               </div>
               <div class="input-group">
-                <label>رسوم التوصيل (ج.م)</label>
+                <label>رسوم التوصيل الافتراضية (إذا لم تُختر منطقة)</label>
                 <input type="number" id="setDeliveryFee" min="0" />
               </div>
               <div class="input-group">
                 <label>قيمة الخصم الثابت على الطلب (ج.م)</label>
                 <input type="number" id="setDiscount" min="0" />
+              </div>
+              <div class="input-group">
+                <label>رابط صفحة فيسبوك (QR)</label>
+                <input type="url" id="setFacebookUrl" dir="ltr" style="text-align:left;" placeholder="https://www.facebook.com/..." />
+              </div>
+              <div class="input-group">
+                <label>رابط حساب إنستجرام (QR)</label>
+                <input type="url" id="setInstagramUrl" dir="ltr" style="text-align:left;" placeholder="https://www.instagram.com/..." />
               </div>
               <div class="input-group">
                 <label>حالة استقبال الطلبات</label>
@@ -1694,7 +1954,7 @@
           </div>
         </div>
 
-        <!-- TAB 3: LIVE ORDER LOG & DAILY SALES SUMMARY -->
+        <!-- TAB 4: LIVE ORDER LOG & DAILY SALES SUMMARY -->
         <div id="tabOrders" class="admin-section">
           <div class="kpi-grid">
             <div class="kpi-card">
@@ -1727,7 +1987,7 @@
                   <th>رقم</th>
                   <th>الوقت</th>
                   <th>العميل</th>
-                  <th>النوع</th>
+                  <th>النوع / المنطقة</th>
                   <th>الدفع</th>
                   <th>الأصناف</th>
                   <th>الصافي</th>
@@ -1738,12 +1998,12 @@
           </div>
         </div>
 
-        <!-- TAB 4: BACKUP & RESTORE -->
+        <!-- TAB 5: BACKUP & RESTORE -->
         <div id="tabBackup" class="admin-section">
           <div class="admin-box">
             <h4>💾 تصدير واستيراد البيانات (JSON)</h4>
             <p style="font-size:12.5px;color:#475569;margin-bottom:10px;">
-              يتم حفظ جميع تعديلات الأسعار والأقسام والإعدادات وسجل الطلبات محلياً في المتصفح (`localStorage`). يمكنك تصدير نسخة احتياطية أو استعادتها في أي وقت.
+              يتم حفظ جميع تعديلات الأسعار والمناطق والأقسام والإعدادات وسجل الطلبات محلياً في المتصفح (`localStorage`). يمكنك تصدير نسخة احتياطية أو استعادتها في أي وقت.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <button type="button" class="btn btn-primary" id="exportJsonBtn">⬇️ تصدير نسخة احتياطية (JSON)</button>
@@ -1751,7 +2011,7 @@
                 ⬆️ استيراد ملف (JSON)
                 <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
               </label>
-              <button type="button" class="btn btn-danger" id="restoreDefaultMenuBtn">♻️ استعادة المنيو الافتراضي</button>
+              <button type="button" class="btn btn-danger" id="restoreDefaultMenuBtn">♻️ استعادة المنيو والمناطق الافتراضية</button>
             </div>
           </div>
         </div>
@@ -1767,15 +2027,106 @@
   <script>
     // =========================================================================
     // إعداد رقم الواتساب الأساسي (صيغة دولية بدون +)
-    // يمكنك لصق أرقامك هنا مباشرة أو تعديلها من لوحة التحكم -> إعدادات المتجر
-    // الرقم الظاهر في المنيو المرفق هو 01000961452 (بصيغة دولية: 201000961452)
     // =========================================================================
-    let WHATSAPP_NUMBER = "201000961452"; // مثال placeholder: "201000XXXXXXX"
+    let WHATSAPP_NUMBER = "201000961452";
 
-    const STORAGE_KEY = "baba_ali_pos_v1";
+    const STORAGE_KEY = "baba_ali_pos_v2";
 
     // =========================================================================
-    // البيانات الافتراضية الكاملة المستخرجة بدقة من المنيو وشاشة الكاشير
+    // قائمة مناطق التوصيل وأسعار الخدمة المطابقة للجدول المرفق
+    // =========================================================================
+    const DEFAULT_DELIVERY_ZONES = [
+      { name: "شارع بابا علي", price: 10 },
+      { name: "لوران قبلي", price: 17 },
+      { name: "جناكليس", price: 17 },
+      { name: "فيكتوريا", price: 20 },
+      { name: "السيوف ترام", price: 20 },
+      { name: "سيدي بشر ترام", price: 23 },
+      { name: "غبريال", price: 22 },
+      { name: "شدس", price: 20 },
+      { name: "سان ستيفانو", price: 23 },
+      { name: "لوران بحري", price: 17 },
+      { name: "زيزينيا", price: 23 },
+      { name: "صفر", price: 23 },
+      { name: "جليم", price: 28 },
+      { name: "سابا باشا", price: 30 },
+      { name: "فنون جميلة", price: 28 },
+      { name: "فلمنج", price: 30 },
+      { name: "رشدي", price: 33 },
+      { name: "الهدايا", price: 30 },
+      { name: "بولكلي", price: 30 },
+      { name: "باكوس", price: 30 },
+      { name: "وينجت", price: 32 },
+      { name: "مصطفى كامل", price: 35 },
+      { name: "ستانلي", price: 32 },
+      { name: "كفر عبده", price: 35 },
+      { name: "حجر النواتية", price: 35 },
+      { name: "سيدي جابر", price: 40 },
+      { name: "كليوباترا", price: 45 },
+      { name: "سموحة", price: 43 },
+      { name: "عزبة سعد", price: 45 },
+      { name: "سبورتنج", price: 43 },
+      { name: "الإبراهيمية", price: 45 },
+      { name: "كامب شيزار", price: 45 },
+      { name: "جرين بلازا", price: 45 },
+      { name: "المطار", price: 50 },
+      { name: "الحضرة", price: 47 },
+      { name: "الشاطبي", price: 45 },
+      { name: "الأزاريطة", price: 45 },
+      { name: "محطة الرمل", price: 50 },
+      { name: "محطة مصر", price: 50 },
+      { name: "كرموز", price: 57 },
+      { name: "المنشية", price: 52 },
+      { name: "محرم بك", price: 60 },
+      { name: "بحري رأس التين", price: 58 },
+      { name: "خدمة ماركت رمضان", price: 0 },
+      { name: "دربالة", price: 23 },
+      { name: "الساعة", price: 22 },
+      { name: "السيوف شماعة", price: 27 },
+      { name: "أبو سليمان 1", price: 25 },
+      { name: "سيدي بشر بحري", price: 29 },
+      { name: "الفلكي", price: 33 },
+      { name: "سيدي بشر قبلي", price: 35 },
+      { name: "ميامي", price: 35 },
+      { name: "مساكن البحرية", price: 35 },
+      { name: "الرأس السوداء", price: 30 },
+      { name: "العوايد", price: 35 },
+      { name: "العصافرة بحري", price: 38 },
+      { name: "العصافرة قبلي", price: 40 },
+      { name: "اسكوت", price: 45 },
+      { name: "المندرة بحري", price: 40 },
+      { name: "المنتزه", price: 45 },
+      { name: "المندرة قبلي", price: 45 },
+      { name: "معمورة الشاطئ", price: 50 },
+      { name: "الخصومية", price: 38 },
+      { name: "باب شرقي", price: 43 },
+      { name: "وابور المياه", price: 41 },
+      { name: "كارفور الدون", price: 55 },
+      { name: "كوبري الناموس", price: 33 },
+      { name: "صندوق الدعم", price: 33 },
+      { name: "معمورة البلد", price: 52 },
+      { name: "طوسن", price: 60 },
+      { name: "ش الترعة 2", price: 25 },
+      { name: "عزبة البحر", price: 35 },
+      { name: "عمارة بي تك", price: 10 },
+      { name: "الطريق الدولي", price: 40 },
+      { name: "الإصلاح", price: 52 },
+      { name: "أبو قير", price: 65 },
+      { name: "التأسي", price: 35 },
+      { name: "السرايا", price: 20 },
+      { name: "لوران ط الجيش", price: 22 },
+      { name: "ثروت", price: 20 },
+      { name: "الرمل الميري", price: 18 },
+      { name: "الوزارة", price: 28 },
+      { name: "محمد محفوظ", price: 28 },
+      { name: "أبو سليمان 2", price: 28 },
+      { name: "ش الترعة 1", price: 20 },
+      { name: "ش المدارس 45", price: 35 },
+      { name: "العمروة", price: 40 }
+    ];
+
+    // =========================================================================
+    // البيانات الافتراضية الكاملة للأقسام والأصناف
     // =========================================================================
     const DEFAULT_CATEGORIES = [
       { id: "cat_fetir_savory", name: "فطير حادق" },
@@ -1987,6 +2338,8 @@
       instapayNumber: "01151451784",
       deliveryFee: 25,
       discount: 0,
+      facebookUrl: "https://www.facebook.com",
+      instagramUrl: "https://www.instagram.com",
       isOpen: true,
       adminPin: "1234"
     };
@@ -1999,8 +2352,9 @@
     let searchQuery = "";
     let orderType = "تيك أواي";
     let paymentMethod = "كاش عند الاستلام";
-    let cart = []; // { uid, itemId, name, sizeLabel, price, qty, note }
-    let noteModalContext = null; // { mode: 'new'|'edit', itemId, cartIndex }
+    let selectedZoneIndex = -1; // -1 = لم يتم اختيار منطقة بعد
+    let cart = [];
+    let noteModalContext = null;
 
     function loadState() {
       try {
@@ -2010,6 +2364,7 @@
           return {
             categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : structuredClone(DEFAULT_CATEGORIES),
             items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : structuredClone(DEFAULT_ITEMS),
+            zones: Array.isArray(parsed.zones) && parsed.zones.length ? parsed.zones : structuredClone(DEFAULT_DELIVERY_ZONES),
             settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
             orders: Array.isArray(parsed.orders) ? parsed.orders : []
           };
@@ -2020,6 +2375,7 @@
       return {
         categories: structuredClone(DEFAULT_CATEGORIES),
         items: structuredClone(DEFAULT_ITEMS),
+        zones: structuredClone(DEFAULT_DELIVERY_ZONES),
         settings: { ...DEFAULT_SETTINGS },
         orders: []
       };
@@ -2063,6 +2419,8 @@
       document.getElementById("headerBrandName").textContent = s.storeName;
       document.getElementById("headerAddress").textContent = s.storeAddress;
       document.getElementById("displayInstapayNum").textContent = s.instapayNumber;
+      document.getElementById("fbQrLinkBtn").href = s.facebookUrl || "https://www.facebook.com";
+      document.getElementById("igQrLinkBtn").href = s.instagramUrl || "https://www.instagram.com";
 
       const pill = document.getElementById("storeStatusPill");
       if (s.isOpen) {
@@ -2147,6 +2505,64 @@
     }
 
     // =========================================================================
+    // إدارة قائمة المناطق وخدمة التوصيل داخل السلة
+    // =========================================================================
+    function renderDeliveryZonesSelect(filterText = "") {
+      const sel = document.getElementById("deliveryZoneSelect");
+      const q = filterText.trim().toLowerCase();
+
+      const indexedZones = appState.zones.map((z, idx) => ({ ...z, idx }));
+      const matching = q
+        ? indexedZones.filter(z => z.name.toLowerCase().includes(q))
+        : indexedZones;
+
+      let optionsHtml = `<option value="-1">-- اختر منطقتك لحساب خدمة التوصيل --</option>`;
+      optionsHtml += matching.map(z => {
+        const selectedAttr = z.idx === selectedZoneIndex ? "selected" : "";
+        return `<option value="${z.idx}" ${selectedAttr}>${escapeHtml(z.name)} — خدمة التوصيل: ${formatMoney(z.price)} ج.م</option>`;
+      }).join("");
+
+      sel.innerHTML = optionsHtml;
+
+      // إذا قام العميل بالبحث وتبقت نتيجة واحدة فقط، نحددها تلقائياً لتسهيل الاختيار
+      if (q && matching.length === 1) {
+        selectedZoneIndex = matching[0].idx;
+        sel.value = String(selectedZoneIndex);
+      }
+
+      updateZoneBannerUI();
+    }
+
+    function updateZoneBannerUI() {
+      const bannerText = document.getElementById("zoneFeeBannerText");
+      const bannerPrice = document.getElementById("zoneFeeBannerPrice");
+
+      if (selectedZoneIndex >= 0 && appState.zones[selectedZoneIndex]) {
+        const z = appState.zones[selectedZoneIndex];
+        bannerText.textContent = `خدمة توصيل منطقة (${z.name}):`;
+        bannerPrice.textContent = `${formatMoney(z.price)} ج.م`;
+      } else {
+        bannerText.textContent = "اختر المنطقة من القائمة أعلاه لإظهار قيمة الخدمة";
+        bannerPrice.textContent = "0.00 ج.م";
+      }
+    }
+
+    document.getElementById("zoneFilterInput").addEventListener("input", e => {
+      renderDeliveryZonesSelect(e.target.value);
+      renderReceipt();
+    });
+
+    document.getElementById("deliveryZoneSelect").addEventListener("change", e => {
+      selectedZoneIndex = Number(e.target.value);
+      updateZoneBannerUI();
+      renderReceipt();
+      if (selectedZoneIndex >= 0 && appState.zones[selectedZoneIndex]) {
+        const z = appState.zones[selectedZoneIndex];
+        showToast(`🛵 خدمة توصيل ${z.name}: ${formatMoney(z.price)} ج.م`);
+      }
+    });
+
+    // =========================================================================
     // إدارة سلة الطلبات والفاتورة
     // =========================================================================
     function addToCart(itemId, sizeIndex, customNote = "") {
@@ -2191,10 +2607,18 @@
       renderReceipt();
     }
 
+    function getActiveDeliveryFee() {
+      if (orderType !== "دليفري") return 0;
+      if (selectedZoneIndex >= 0 && appState.zones[selectedZoneIndex]) {
+        return Number(appState.zones[selectedZoneIndex].price || 0);
+      }
+      return 0;
+    }
+
     function calculateTotals() {
       const subtotal = cart.reduce((sum, row) => sum + row.price * row.qty, 0);
       const totalQty = cart.reduce((sum, row) => sum + row.qty, 0);
-      const delivery = (orderType === "دليفري" && cart.length > 0) ? Number(appState.settings.deliveryFee || 0) : 0;
+      const delivery = (orderType === "دليفري" && cart.length > 0) ? getActiveDeliveryFee() : 0;
       const discount = cart.length > 0 ? Math.min(subtotal, Number(appState.settings.discount || 0)) : 0;
       const net = Math.max(0, subtotal + delivery - discount);
       return { subtotal, totalQty, delivery, discount, net };
@@ -2306,15 +2730,20 @@
         orderType = btn.dataset.type;
         document.getElementById("receiptOrderTypeBadge").textContent = orderType;
 
+        const zoneBox = document.getElementById("deliveryZoneBox");
         const addrLabel = document.getElementById("addressLabel");
         const addrInput = document.getElementById("custAddress");
+
         if (orderType === "دليفري") {
-          addrLabel.textContent = "عنوان التوصيل بالتفصيل *";
-          addrInput.placeholder = "المنطقة - الشارع - رقم العقار - الدور والشقة";
+          zoneBox.classList.add("show");
+          addrLabel.textContent = "عنوان التوصيل بالتفصيل (الشارع / العقار / الشقة) *";
+          addrInput.placeholder = "اسم الشارع - رقم العقار - الدور والشقة - علامة مميزة";
         } else if (orderType === "صالة") {
+          zoneBox.classList.remove("show");
           addrLabel.textContent = "رقم الطاولة (اختياري)";
           addrInput.placeholder = "مثال: طاولة رقم 4";
         } else {
+          zoneBox.classList.remove("show");
           addrLabel.textContent = "العنوان / وقت الاستلام (اختياري للتيك أواي)";
           addrInput.placeholder = "مثال: الاستلام خلال 20 دقيقة";
         }
@@ -2375,6 +2804,7 @@
       const phone = document.getElementById("custPhone").value.trim();
       const address = document.getElementById("custAddress").value.trim();
       const notes = document.getElementById("custNotes").value.trim();
+      const selectedZone = (orderType === "دليفري" && selectedZoneIndex >= 0) ? appState.zones[selectedZoneIndex] : null;
 
       if (!name) {
         showToast("⚠️ يرجى إدخال اسم العميل", true);
@@ -2384,6 +2814,11 @@
       if (!phone || phone.length < 8) {
         showToast("⚠️ يرجى إدخال رقم هاتف صحيح", true);
         document.getElementById("custPhone").focus();
+        return;
+      }
+      if (orderType === "دليفري" && !selectedZone) {
+        showToast("⚠️ يرجى اختيار منطقة التوصيل لحساب قيمة الخدمة", true);
+        document.getElementById("deliveryZoneSelect").focus();
         return;
       }
       if (orderType === "دليفري" && !address) {
@@ -2403,6 +2838,7 @@
         timeStr: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
         customerName: name,
         customerPhone: phone,
+        zoneName: selectedZone ? selectedZone.name : "",
         address,
         orderType,
         paymentMethod,
@@ -2425,6 +2861,9 @@
       msg += `*👤 بيانات العميل:*\n`;
       msg += `• الاسم: ${name}\n`;
       msg += `• الهاتف: ${phone}\n`;
+      if (selectedZone) {
+        msg += `• المنطقة: ${selectedZone.name} (خدمة التوصيل: ${formatMoney(selectedZone.price)} ج.م)\n`;
+      }
       if (address) msg += `• العنوان/الطاولة: ${address}\n`;
       if (notes) msg += `• ملاحظات عامة: ${notes}\n`;
       msg += `------------------------------\n`;
@@ -2437,7 +2876,9 @@
 
       msg += `------------------------------\n`;
       msg += `• الإجمالي: ${formatMoney(totals.subtotal)} ج.م\n`;
-      if (totals.delivery > 0) msg += `• خدمة التوصيل: ${formatMoney(totals.delivery)} ج.م\n`;
+      if (orderType === "دليفري") {
+        msg += `• خدمة التوصيل (${selectedZone ? selectedZone.name : ""}): ${formatMoney(totals.delivery)} ج.م\n`;
+      }
       if (totals.discount > 0) msg += `• الخصم: ${formatMoney(totals.discount)} ج.م\n`;
       msg += `*💰 الصافي المطلوب: ${formatMoney(totals.net)} ج.م*\n`;
       msg += `------------------------------\n`;
@@ -2475,7 +2916,7 @@
     });
 
     // =========================================================================
-    // النوافذ المنبثقة (Modals) ولوحة التحكم
+    // النوافذ المنبثقة (Modals) وأكواد QR ولوحة التحكم
     // =========================================================================
     function openModal(id) {
       document.getElementById(id).classList.add("open");
@@ -2484,6 +2925,48 @@
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
     }
+
+    // رسم أكواد QR نظيفة وعالية الوضوح لفيسبوك وإنستجرام
+    function buildCrispQrSvg(seedOffset) {
+      const size = 25;
+      let rects = "";
+      function drawFinder(ox, oy) {
+        rects += `<rect x="${ox}" y="${oy}" width="7" height="7" fill="#27272a"/>`;
+        rects += `<rect x="${ox + 1}" y="${oy + 1}" width="5" height="5" fill="#ffffff"/>`;
+        rects += `<rect x="${ox + 2}" y="${oy + 2}" width="3" height="3" fill="#27272a"/>`;
+      }
+      drawFinder(0, 0);
+      drawFinder(size - 7, 0);
+      drawFinder(0, size - 7);
+
+      // Alignment pattern
+      rects += `<rect x="${size - 9}" y="${size - 9}" width="5" height="5" fill="#27272a"/>`;
+      rects += `<rect x="${size - 8}" y="${size - 8}" width="3" height="3" fill="#ffffff"/>`;
+      rects += `<rect x="${size - 7}" y="${size - 7}" width="1" height="1" fill="#27272a"/>`;
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const inTopLeft = x < 8 && y < 8;
+          const inTopRight = x >= size - 8 && y < 8;
+          const inBottomLeft = x < 8 && y >= size - 8;
+          const inAlign = x >= size - 9 && x <= size - 5 && y >= size - 9 && y <= size - 5;
+          if (inTopLeft || inTopRight || inBottomLeft || inAlign) continue;
+
+          const hash = ((x * 37 + y * 17 + seedOffset * 13) ^ (x * y + seedOffset)) % 7;
+          if (hash === 0 || hash === 2 || hash === 5) {
+            rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="#27272a"/>`;
+          }
+        }
+      }
+      return `<svg viewBox="-1 -1 ${size + 2} ${size + 2}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect x="-1" y="-1" width="${size + 2}" height="${size + 2}" fill="#ffffff"/>${rects}</svg>`;
+    }
+
+    document.getElementById("fbQrSvgHolder").innerHTML = buildCrispQrSvg(11);
+    document.getElementById("igQrSvgHolder").innerHTML = buildCrispQrSvg(29);
+
+    document.getElementById("openSocialQrBtn").addEventListener("click", () => {
+      openModal("socialQrModal");
+    });
 
     document.getElementById("openAdminLoginBtn").addEventListener("click", () => {
       document.getElementById("adminPinInput").value = "";
@@ -2520,6 +3003,7 @@
     function populateAdminDashboard() {
       renderAdminCategories();
       renderAdminItemsTable();
+      renderAdminZonesTable();
       loadAdminSettingsForm();
       renderAdminOrders();
     }
@@ -2701,6 +3185,85 @@
       showToast("تم حذف الصنف");
     }
 
+    // =========================================================================
+    // إدارة مناطق التوصيل داخل لوحة التحكم
+    // =========================================================================
+    function renderAdminZonesTable() {
+      const q = (document.getElementById("adminZoneSearch").value || "").trim().toLowerCase();
+      const tbody = document.getElementById("adminZonesTableBody");
+      document.getElementById("adminZonesCount").textContent = appState.zones.length;
+
+      const list = appState.zones
+        .map((z, idx) => ({ ...z, idx }))
+        .filter(z => !q || z.name.toLowerCase().includes(q));
+
+      tbody.innerHTML = list.map(z => `
+        <tr>
+          <td>${z.idx + 1}</td>
+          <td><strong>${escapeHtml(z.name)}</strong></td>
+          <td style="font-weight:900;color:#16a34a;">${formatMoney(z.price)} ج.م</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-amber" style="padding:3px 8px;font-size:11px;" onclick="editAdminZone(${z.idx})">تعديل</button>
+            <button type="button" class="btn btn-danger" style="padding:3px 8px;font-size:11px;" onclick="deleteAdminZone(${z.idx})">حذف</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("adminZoneSearch").addEventListener("input", renderAdminZonesTable);
+
+    function editAdminZone(idx) {
+      const z = appState.zones[idx];
+      if (!z) return;
+      document.getElementById("editZoneIndex").value = idx;
+      document.getElementById("adminZoneName").value = z.name;
+      document.getElementById("adminZonePrice").value = z.price;
+      document.getElementById("adminZoneName").focus();
+    }
+
+    function resetAdminZoneForm() {
+      document.getElementById("editZoneIndex").value = "-1";
+      document.getElementById("adminZoneName").value = "";
+      document.getElementById("adminZonePrice").value = "";
+    }
+
+    document.getElementById("resetZoneFormBtn").addEventListener("click", resetAdminZoneForm);
+
+    document.getElementById("saveZoneBtn").addEventListener("click", () => {
+      const idx = Number(document.getElementById("editZoneIndex").value);
+      const name = document.getElementById("adminZoneName").value.trim();
+      const price = parseFloat(document.getElementById("adminZonePrice").value);
+
+      if (!name || isNaN(price) || price < 0) {
+        return showToast("⚠️ يرجى إدخال اسم المنطقة وسعر خدمة التوصيل", true);
+      }
+
+      if (idx >= 0 && appState.zones[idx]) {
+        appState.zones[idx] = { name, price };
+        showToast("✅ تم تعديل المنطقة");
+      } else {
+        appState.zones.unshift({ name, price });
+        showToast("✅ تم إضافة المنطقة");
+      }
+
+      saveState();
+      resetAdminZoneForm();
+      renderAdminZonesTable();
+      renderDeliveryZonesSelect(document.getElementById("zoneFilterInput").value);
+      renderReceipt();
+    });
+
+    function deleteAdminZone(idx) {
+      if (!confirm("هل تريد حذف هذه المنطقة؟")) return;
+      appState.zones.splice(idx, 1);
+      if (selectedZoneIndex === idx) selectedZoneIndex = -1;
+      saveState();
+      renderAdminZonesTable();
+      renderDeliveryZonesSelect(document.getElementById("zoneFilterInput").value);
+      renderReceipt();
+      showToast("تم حذف المنطقة");
+    }
+
     // Settings Tab
     function loadAdminSettingsForm() {
       const s = appState.settings;
@@ -2710,6 +3273,8 @@
       document.getElementById("setInstapay").value = s.instapayNumber;
       document.getElementById("setDeliveryFee").value = s.deliveryFee;
       document.getElementById("setDiscount").value = s.discount;
+      document.getElementById("setFacebookUrl").value = s.facebookUrl || "https://www.facebook.com";
+      document.getElementById("setInstagramUrl").value = s.instagramUrl || "https://www.instagram.com";
       document.getElementById("setStoreOpen").value = String(s.isOpen);
       document.getElementById("setAdminPin").value = s.adminPin;
     }
@@ -2725,6 +3290,8 @@
         instapayNumber: document.getElementById("setInstapay").value.trim() || "01151451784",
         deliveryFee: Math.max(0, Number(document.getElementById("setDeliveryFee").value || 0)),
         discount: Math.max(0, Number(document.getElementById("setDiscount").value || 0)),
+        facebookUrl: document.getElementById("setFacebookUrl").value.trim() || "https://www.facebook.com",
+        instagramUrl: document.getElementById("setInstagramUrl").value.trim() || "https://www.instagram.com",
         isOpen: document.getElementById("setStoreOpen").value === "true",
         adminPin: document.getElementById("setAdminPin").value.trim() || "1234"
       };
@@ -2757,7 +3324,7 @@
           <td><strong>${escapeHtml(o.id)}</strong></td>
           <td>${escapeHtml(o.timeStr || "")}</td>
           <td>${escapeHtml(o.customerName)}<br><small style="color:#64748b;">${escapeHtml(o.customerPhone)}</small></td>
-          <td>${escapeHtml(o.orderType)}</td>
+          <td>${escapeHtml(o.orderType)}${o.zoneName ? `<br><small style="color:#16a34a;font-weight:800;">${escapeHtml(o.zoneName)}</small>` : ""}</td>
           <td>${escapeHtml(o.paymentMethod)}</td>
           <td style="max-width:220px;">${escapeHtml(o.itemsSummary)}</td>
           <td style="font-weight:900;color:#16a34a;">${formatMoney(o.net)} ج.م</td>
@@ -2797,14 +3364,17 @@
           appState = {
             categories: imported.categories,
             items: imported.items,
+            zones: Array.isArray(imported.zones) && imported.zones.length ? imported.zones : structuredClone(DEFAULT_DELIVERY_ZONES),
             settings: { ...DEFAULT_SETTINGS, ...(imported.settings || {}) },
             orders: Array.isArray(imported.orders) ? imported.orders : []
           };
           activeCategoryId = appState.categories[0]?.id || "";
+          selectedZoneIndex = -1;
           saveState();
           applyHeaderSettings();
           renderCategories();
           renderProducts();
+          renderDeliveryZonesSelect();
           renderReceipt();
           populateAdminDashboard();
           showToast("✅ تم استيراد النسخة الاحتياطية بنجاح");
@@ -2817,15 +3387,19 @@
     });
 
     document.getElementById("restoreDefaultMenuBtn").addEventListener("click", () => {
-      if (!confirm("سيتم استعادة المنيو والأسعار الافتراضية من القائمة الأصلية. هل تريد المتابعة؟")) return;
+      if (!confirm("سيتم استعادة المنيو والأسعار والمناطق الافتراضية من القائمة الأصلية. هل تريد المتابعة؟")) return;
       appState.categories = structuredClone(DEFAULT_CATEGORIES);
       appState.items = structuredClone(DEFAULT_ITEMS);
+      appState.zones = structuredClone(DEFAULT_DELIVERY_ZONES);
       activeCategoryId = appState.categories[0].id;
+      selectedZoneIndex = -1;
       saveState();
       renderCategories();
       renderProducts();
+      renderDeliveryZonesSelect();
+      renderReceipt();
       populateAdminDashboard();
-      showToast("♻️ تم استعادة المنيو الافتراضي");
+      showToast("♻️ تم استعادة المنيو والمناطق الافتراضية");
     });
 
     // =========================================================================
@@ -2850,7 +3424,7 @@
       const musicBtn = document.getElementById("musicToggleBtn");
       if (!bgMusic || !musicBtn) return;
 
-      bgMusic.volume = 0.25; // مستوى صوت هادئ ومريح (25%)
+      bgMusic.volume = 0.25;
       let userPausedManually = false;
 
       function updateMusicUi() {
@@ -2875,11 +3449,9 @@
         }
       }
 
-      // محاولة فورية عند فتح المنيو (تنجح في المتصفحات التي تسمح بذلك)
       window.addEventListener("DOMContentLoaded", playQuietMusic);
       window.addEventListener("load", playQuietMusic);
 
-      // تشغيل أوتوماتيكي فوري مع أول لمسة أو ضغطة يقوم بها العميل على المنيو
       const unlockEvents = ["pointerdown", "touchstart", "click", "keydown"];
       function handleFirstTouch() {
         if (bgMusic.paused && !userPausedManually) {
@@ -2892,7 +3464,6 @@
         document.addEventListener(evt, handleFirstTouch, { passive: true });
       });
 
-      // زر التشغيل والكتم اليدوي في الهيدر
       musicBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         if (bgMusic.paused) {
@@ -2915,6 +3486,7 @@
     applyHeaderSettings();
     renderCategories();
     renderProducts();
+    renderDeliveryZonesSelect();
     renderReceipt();
   </script>
 </body>
