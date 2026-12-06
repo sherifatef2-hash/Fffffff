@@ -356,7 +356,7 @@
 
     .category-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
       gap: 6px;
     }
 
@@ -371,20 +371,41 @@
       background: linear-gradient(180deg, var(--green-light) 0%, var(--green-dark) 100%);
       color: #fff;
       border: 1.5px solid var(--green-border);
-      border-radius: 5px;
-      padding: 8px 5px;
-      font-size: 12.5px;
+      border-radius: 6px;
+      padding: 6px 7px;
+      font-size: 12px;
       font-weight: 800;
-      text-align: center;
+      text-align: right;
       cursor: pointer;
       box-shadow: 0 3px 0 var(--green-border), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s;
-      line-height: 1.25;
-      min-height: 44px;
+      line-height: 1.2;
+      min-height: 46px;
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 6px;
       user-select: none;
+    }
+
+    .cat-tile.no-img {
+      justify-content: center;
+      text-align: center;
+    }
+
+    .cat-tile-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 5px;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .cat-tile-label {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
     }
 
     .cat-tile:hover {
@@ -908,12 +929,6 @@
       display: flex;
     }
 
-    .zone-search-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
     .zone-search-input {
       flex: 1;
       min-width: 120px;
@@ -1418,6 +1433,26 @@
       color: #1e293b;
     }
 
+    .admin-cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #94a3b8;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .admin-cat-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #cbd5e1;
+    }
+
     /* Toast Notification */
     .toast-container {
       position: fixed;
@@ -1678,7 +1713,6 @@
           وجّه كاميرا الموبايل نحو الكود لمتابعة أحدث العروض والمنيو على فيسبوك وإنستجرام
         </p>
         <div class="qr-cards-grid">
-          <!-- Facebook QR -->
           <div class="qr-social-card">
             <div class="qr-frame" id="fbQrSvgHolder"></div>
             <a id="fbQrLinkBtn" href="https://www.facebook.com" target="_blank" rel="noopener" class="scan-me-pill">
@@ -1688,7 +1722,6 @@
             <span style="font-size:11.5px;font-weight:800;color:#1e293b;">صفحة فيسبوك الرسمية</span>
           </div>
 
-          <!-- Instagram QR -->
           <div class="qr-social-card">
             <div class="qr-frame" id="igQrSvgHolder"></div>
             <a id="igQrLinkBtn" href="https://www.instagram.com" target="_blank" rel="noopener" class="scan-me-pill">
@@ -1779,10 +1812,14 @@
         <!-- TAB 1: MENU & PRICE MANAGER -->
         <div id="tabMenu" class="admin-section active">
           <div class="admin-box">
-            <h4>➕ إضافة قسم جديد</h4>
+            <h4>➕ إضافة قسم جديد وصورة القسم</h4>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input type="text" id="newCategoryName" placeholder="اسم القسم الجديد..." style="flex:1;min-width:180px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:5px;" />
+              <input type="text" id="newCategoryName" placeholder="اسم القسم الجديد..." style="flex:1;min-width:160px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:5px;" />
+              <input type="url" id="newCategoryImage" placeholder="رابط صورة القسم (اختياري)..." dir="ltr" style="flex:1.4;min-width:210px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:5px;text-align:left;" />
               <button type="button" class="btn btn-primary" id="addCategoryBtn">إضافة قسم</button>
+            </div>
+            <div style="font-size:11px;color:#64748b;margin-top:5px;">
+              💡 يمكنك لصق رابط صورة مباشر (مثل ImgBB) لكل قسم، أو الضغط على زر <strong>🖼️ صورة</strong> بجانب أي قسم لتعديل أو إضافة صورته في أي وقت.
             </div>
             <div id="adminCategoryPills" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
           </div>
@@ -2003,7 +2040,7 @@
           <div class="admin-box">
             <h4>💾 تصدير واستيراد البيانات (JSON)</h4>
             <p style="font-size:12.5px;color:#475569;margin-bottom:10px;">
-              يتم حفظ جميع تعديلات الأسعار والمناطق والأقسام والإعدادات وسجل الطلبات محلياً في المتصفح (`localStorage`). يمكنك تصدير نسخة احتياطية أو استعادتها في أي وقت.
+              يتم حفظ جميع تعديلات الأسعار والمناطق والأقسام وصورها والإعدادات وسجل الطلبات محلياً في المتصفح (`localStorage`). يمكنك تصدير نسخة احتياطية أو استعادتها في أي وقت.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <button type="button" class="btn btn-primary" id="exportJsonBtn">⬇️ تصدير نسخة احتياطية (JSON)</button>
@@ -2030,7 +2067,7 @@
     // =========================================================================
     let WHATSAPP_NUMBER = "201000961452";
 
-    const STORAGE_KEY = "baba_ali_pos_v2";
+    const STORAGE_KEY = "baba_ali_pos_v3";
 
     // =========================================================================
     // قائمة مناطق التوصيل وأسعار الخدمة المطابقة للجدول المرفق
@@ -2126,24 +2163,24 @@
     ];
 
     // =========================================================================
-    // البيانات الافتراضية الكاملة للأقسام والأصناف
+    // البيانات الافتراضية الكاملة للأقسام (مع دعم رابط الصورة لكل قسم) والأصناف
     // =========================================================================
     const DEFAULT_CATEGORIES = [
-      { id: "cat_fetir_savory", name: "فطير حادق" },
-      { id: "cat_pizza", name: "البيتزا" },
-      { id: "cat_pasta", name: "مكرونات" },
-      { id: "cat_fetir_sweet", name: "فطير حلو" },
-      { id: "cat_fetir_wich", name: "فطير ويتش" },
-      { id: "cat_mshaltet", name: "فطير مشلتت" },
-      { id: "cat_crepe_savory", name: "كريب حادق" },
-      { id: "cat_crepe_sweet", name: "كريب حلو" },
-      { id: "cat_sandwiches", name: "سندوتشات" },
-      { id: "cat_broast_meals", name: "وجبات البروست" },
-      { id: "cat_broast_sand", name: "سندوتشات البروست" },
-      { id: "cat_appetizers", name: "مقبلات وسلطات" },
-      { id: "cat_add_pizza", name: "إضافات فطير وبيتزا" },
-      { id: "cat_add_other", name: "إضافات كريب وبروست" },
-      { id: "cat_drinks", name: "المشروبات" }
+      { id: "cat_fetir_savory", name: "فطير حادق", imageUrl: "" },
+      { id: "cat_pizza", name: "البيتزا", imageUrl: "" },
+      { id: "cat_pasta", name: "مكرونات", imageUrl: "" },
+      { id: "cat_fetir_sweet", name: "فطير حلو", imageUrl: "" },
+      { id: "cat_fetir_wich", name: "فطير ويتش", imageUrl: "" },
+      { id: "cat_mshaltet", name: "فطير مشلتت", imageUrl: "" },
+      { id: "cat_crepe_savory", name: "كريب حادق", imageUrl: "" },
+      { id: "cat_crepe_sweet", name: "كريب حلو", imageUrl: "" },
+      { id: "cat_sandwiches", name: "سندوتشات", imageUrl: "" },
+      { id: "cat_broast_meals", name: "وجبات البروست", imageUrl: "" },
+      { id: "cat_broast_sand", name: "سندوتشات البروست", imageUrl: "" },
+      { id: "cat_appetizers", name: "مقبلات وسلطات", imageUrl: "" },
+      { id: "cat_add_pizza", name: "إضافات فطير وبيتزا", imageUrl: "" },
+      { id: "cat_add_other", name: "إضافات كريب وبروست", imageUrl: "" },
+      { id: "cat_drinks", name: "المشروبات", imageUrl: "" }
     ];
 
     const DEFAULT_ITEMS = [
@@ -2352,7 +2389,7 @@
     let searchQuery = "";
     let orderType = "تيك أواي";
     let paymentMethod = "كاش عند الاستلام";
-    let selectedZoneIndex = -1; // -1 = لم يتم اختيار منطقة بعد
+    let selectedZoneIndex = -1;
     let cart = [];
     let noteModalContext = null;
 
@@ -2361,8 +2398,11 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const cats = Array.isArray(parsed.categories) && parsed.categories.length
+            ? parsed.categories.map(c => ({ ...c, imageUrl: c.imageUrl || "" }))
+            : structuredClone(DEFAULT_CATEGORIES);
           return {
-            categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : structuredClone(DEFAULT_CATEGORIES),
+            categories: cats,
             items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : structuredClone(DEFAULT_ITEMS),
             zones: Array.isArray(parsed.zones) && parsed.zones.length ? parsed.zones : structuredClone(DEFAULT_DELIVERY_ZONES),
             settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
@@ -2396,6 +2436,11 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function isSafeImageUrl(url) {
+      const trimmed = String(url || "").trim();
+      return /^(https?:\/\/|data:image\/)/i.test(trimmed);
     }
 
     function formatMoney(num) {
@@ -2433,13 +2478,22 @@
     }
 
     // =========================================================================
-    // عرض الأقسام الخضراء والمنتجات
+    // عرض الأقسام الخضراء (مع صورة القسم إن وجدت) والمنتجات
     // =========================================================================
     function renderCategories() {
       const grid = document.getElementById("categoryGrid");
       grid.innerHTML = appState.categories.map(cat => {
         const isActive = !searchQuery && cat.id === activeCategoryId;
-        return `<button type="button" class="cat-tile ${isActive ? "active" : ""}" data-cat-id="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</button>`;
+        const hasImg = isSafeImageUrl(cat.imageUrl);
+        const imgHtml = hasImg
+          ? `<img src="${escapeHtml(cat.imageUrl.trim())}" alt="${escapeHtml(cat.name)}" class="cat-tile-thumb" onerror="this.style.display='none';this.parentElement.classList.add('no-img');" />`
+          : "";
+        return `
+          <button type="button" class="cat-tile ${isActive ? "active" : ""} ${!hasImg ? "no-img" : ""}" data-cat-id="${escapeHtml(cat.id)}">
+            ${imgHtml}
+            <span class="cat-tile-label">${escapeHtml(cat.name)}</span>
+          </button>
+        `;
       }).join("");
 
       grid.querySelectorAll(".cat-tile").forEach(btn => {
@@ -2524,7 +2578,6 @@
 
       sel.innerHTML = optionsHtml;
 
-      // إذا قام العميل بالبحث وتبقت نتيجة واحدة فقط، نحددها تلقائياً لتسهيل الاختيار
       if (q && matching.length === 1) {
         selectedZoneIndex = matching[0].idx;
         sel.value = String(selectedZoneIndex);
@@ -2661,7 +2714,6 @@
       document.getElementById("summaryQty").textContent = totals.totalQty;
       document.getElementById("summaryNet").textContent = `${formatMoney(totals.net)} ج.م`;
 
-      // Update mobile bar
       document.getElementById("mobileCartCount").textContent = totals.totalQty;
       document.getElementById("mobileCartTotal").textContent = `${formatMoney(totals.net)} ج.م`;
     }
@@ -2831,7 +2883,6 @@
       const orderNum = "BA-" + String(Date.now()).slice(-5);
       const nowStr = new Date().toLocaleString("ar-EG");
 
-      // تسجيل الطلب في سجل المبيعات اليومي
       const orderRecord = {
         id: orderNum,
         timestamp: new Date().toISOString(),
@@ -2852,7 +2903,6 @@
       appState.orders.unshift(orderRecord);
       saveState();
 
-      // بناء رسالة الواتساب المنسقة
       let msg = `*🧾 طلب جديد - ${appState.settings.storeName}*\n`;
       msg += `*رقم الطلب:* ${orderNum}\n`;
       msg += `*التوقيت:* ${nowStr}\n`;
@@ -2926,7 +2976,6 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    // رسم أكواد QR نظيفة وعالية الوضوح لفيسبوك وإنستجرام
     function buildCrispQrSvg(seedOffset) {
       const size = 25;
       let rects = "";
@@ -2939,7 +2988,6 @@
       drawFinder(size - 7, 0);
       drawFinder(0, size - 7);
 
-      // Alignment pattern
       rects += `<rect x="${size - 9}" y="${size - 9}" width="5" height="5" fill="#27272a"/>`;
       rects += `<rect x="${size - 8}" y="${size - 8}" width="3" height="3" fill="#ffffff"/>`;
       rects += `<rect x="${size - 7}" y="${size - 7}" width="1" height="1" fill="#27272a"/>`;
@@ -3013,13 +3061,19 @@
       const itemCatSel = document.getElementById("adminItemCategory");
       const filterCatSel = document.getElementById("adminFilterCategory");
 
-      pills.innerHTML = appState.categories.map(c => `
-        <span style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #94a3b8;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700;">
-          ${escapeHtml(c.name)}
-          <button type="button" onclick="editCategoryPrompt('${escapeHtml(c.id)}')" style="border:none;background:none;cursor:pointer;" title="تعديل">✏️</button>
-          <button type="button" onclick="deleteCategory('${escapeHtml(c.id)}')" style="border:none;background:none;cursor:pointer;color:#dc2626;" title="حذف">🗑️</button>
-        </span>
-      `).join("");
+      pills.innerHTML = appState.categories.map(c => {
+        const hasImg = isSafeImageUrl(c.imageUrl);
+        const thumb = hasImg ? `<img src="${escapeHtml(c.imageUrl.trim())}" alt="" class="admin-cat-thumb" onerror="this.style.display='none'" />` : "";
+        return `
+          <span class="admin-cat-chip">
+            ${thumb}
+            <span>${escapeHtml(c.name)}</span>
+            <button type="button" onclick="editCategoryImagePrompt('${escapeHtml(c.id)}')" style="border:none;background:#e2e8f0;border-radius:4px;padding:1px 6px;cursor:pointer;font-size:11px;font-weight:800;" title="تعديل صورة القسم">🖼️ صورة</button>
+            <button type="button" onclick="editCategoryPrompt('${escapeHtml(c.id)}')" style="border:none;background:none;cursor:pointer;" title="تعديل الاسم">✏️</button>
+            <button type="button" onclick="deleteCategory('${escapeHtml(c.id)}')" style="border:none;background:none;cursor:pointer;color:#dc2626;" title="حذف">🗑️</button>
+          </span>
+        `;
+      }).join("");
 
       const opts = appState.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
       itemCatSel.innerHTML = opts;
@@ -3028,14 +3082,28 @@
 
     document.getElementById("addCategoryBtn").addEventListener("click", () => {
       const name = document.getElementById("newCategoryName").value.trim();
+      const imageUrl = document.getElementById("newCategoryImage").value.trim();
       if (!name) return showToast("⚠️ اكتب اسم القسم", true);
-      appState.categories.push({ id: "cat_" + Date.now(), name });
+      appState.categories.push({ id: "cat_" + Date.now(), name, imageUrl });
       document.getElementById("newCategoryName").value = "";
+      document.getElementById("newCategoryImage").value = "";
       saveState();
       renderCategories();
       renderAdminCategories();
-      showToast("✅ تم إضافة القسم");
+      showToast("✅ تم إضافة القسم وصورته");
     });
+
+    function editCategoryImagePrompt(catId) {
+      const cat = appState.categories.find(c => c.id === catId);
+      if (!cat) return;
+      const newUrl = prompt(`أدخل رابط صورة القسم (${cat.name}) أو اتركه فارغاً لإزالة الصورة:`, cat.imageUrl || "");
+      if (newUrl === null) return;
+      cat.imageUrl = newUrl.trim();
+      saveState();
+      renderCategories();
+      renderAdminCategories();
+      showToast(cat.imageUrl ? "✅ تم تحديث صورة القسم" : "تمت إزالة صورة القسم");
+    }
 
     function editCategoryPrompt(catId) {
       const cat = appState.categories.find(c => c.id === catId);
@@ -3362,7 +3430,7 @@
             throw new Error("Invalid format");
           }
           appState = {
-            categories: imported.categories,
+            categories: imported.categories.map(c => ({ ...c, imageUrl: c.imageUrl || "" })),
             items: imported.items,
             zones: Array.isArray(imported.zones) && imported.zones.length ? imported.zones : structuredClone(DEFAULT_DELIVERY_ZONES),
             settings: { ...DEFAULT_SETTINGS, ...(imported.settings || {}) },
