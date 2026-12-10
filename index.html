@@ -143,6 +143,22 @@
       flex-wrap: wrap;
     }
 
+    .brand-sub a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .brand-sub a:hover {
+      text-decoration: underline;
+    }
+
+    .header-phone-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      direction: ltr;
+    }
+
     .order-type-group {
       display: flex;
       background: #0f172a;
@@ -1511,7 +1527,16 @@
         <div class="brand-sub">
           <span id="headerAddress">لوران - ش محمد دري ناصية كاربت سيتي أمام ش شعراوي</span>
           <span>•</span>
-          <span>ت: 01000961452</span>
+          <span>📞 اتصال:</span>
+          <span class="header-phone-links" aria-label="أرقام الاتصال">
+            <a href="tel:035762983">035762983</a>
+            <span>·</span>
+            <a href="tel:035743178">035743178</a>
+            <span>·</span>
+            <a href="tel:01224784232">01224784232</a>
+          </span>
+          <span>•</span>
+          <a href="https://wa.me/201000961452" target="_blank" rel="noopener">واتساب: 01000961452</a>
         </div>
       </div>
     </div>
@@ -2466,6 +2491,7 @@
       document.getElementById("displayInstapayNum").textContent = s.instapayNumber;
       document.getElementById("fbQrLinkBtn").href = s.facebookUrl || "https://www.facebook.com";
       document.getElementById("igQrLinkBtn").href = s.instagramUrl || "https://www.instagram.com";
+      renderSocialQrs();
 
       const pill = document.getElementById("storeStatusPill");
       if (s.isOpen) {
@@ -2976,41 +3002,164 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    function buildCrispQrSvg(seedOffset) {
-      const size = 25;
-      let rects = "";
-      function drawFinder(ox, oy) {
-        rects += `<rect x="${ox}" y="${oy}" width="7" height="7" fill="#27272a"/>`;
-        rects += `<rect x="${ox + 1}" y="${oy + 1}" width="5" height="5" fill="#ffffff"/>`;
-        rects += `<rect x="${ox + 2}" y="${oy + 2}" width="3" height="3" fill="#27272a"/>`;
+    function buildQrSvg(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      const versions = [
+        { size: 21, dataCodewords: 19, eccCodewords: 7, alignment: [] },
+        { size: 25, dataCodewords: 34, eccCodewords: 10, alignment: [18] },
+        { size: 29, dataCodewords: 55, eccCodewords: 15, alignment: [22] },
+        { size: 33, dataCodewords: 80, eccCodewords: 20, alignment: [26] },
+        { size: 37, dataCodewords: 108, eccCodewords: 26, alignment: [30] }
+      ];
+      const versionIndex = versions.findIndex(version => bytes.length <= version.dataCodewords - 2);
+      if (versionIndex < 0) throw new RangeError("URL is too long for the QR code.");
+
+      const version = versions[versionIndex];
+      const bits = [];
+      const appendBits = (value, length) => {
+        for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1);
+      };
+      appendBits(4, 4);
+      appendBits(bytes.length, 8);
+      bytes.forEach(byte => appendBits(byte, 8));
+
+      const capacity = version.dataCodewords * 8;
+      for (let i = 0; i < Math.min(4, capacity - bits.length); i++) bits.push(0);
+      while (bits.length % 8) bits.push(0);
+
+      const data = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        data.push(bits.slice(i, i + 8).reduce((value, bit) => (value << 1) | bit, 0));
       }
-      drawFinder(0, 0);
-      drawFinder(size - 7, 0);
-      drawFinder(0, size - 7);
+      for (let pad = 0; data.length < version.dataCodewords; pad++) {
+        data.push(pad % 2 === 0 ? 0xec : 0x11);
+      }
 
-      rects += `<rect x="${size - 9}" y="${size - 9}" width="5" height="5" fill="#27272a"/>`;
-      rects += `<rect x="${size - 8}" y="${size - 8}" width="3" height="3" fill="#ffffff"/>`;
-      rects += `<rect x="${size - 7}" y="${size - 7}" width="1" height="1" fill="#27272a"/>`;
+      const multiply = (a, b) => {
+        let product = 0;
+        while (b) {
+          if (b & 1) product ^= a;
+          a <<= 1;
+          if (a & 0x100) a ^= 0x11d;
+          b >>>= 1;
+        }
+        return product;
+      };
+      let generator = [1];
+      let root = 1;
+      for (let i = 0; i < version.eccCodewords; i++) {
+        const next = new Array(generator.length + 1).fill(0);
+        generator.forEach((coefficient, index) => {
+          next[index] ^= coefficient;
+          next[index + 1] ^= multiply(coefficient, root);
+        });
+        generator = next;
+        root = multiply(root, 2);
+      }
+      const remainder = data.concat(new Array(version.eccCodewords).fill(0));
+      for (let i = 0; i < data.length; i++) {
+        const factor = remainder[i];
+        if (factor) generator.forEach((coefficient, index) => {
+          remainder[i + index] ^= multiply(coefficient, factor);
+        });
+      }
+      const codewordBits = data.concat(remainder.slice(data.length))
+        .flatMap(byte => Array.from({ length: 8 }, (_, bit) => (byte >>> (7 - bit)) & 1));
 
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          const inTopLeft = x < 8 && y < 8;
-          const inTopRight = x >= size - 8 && y < 8;
-          const inBottomLeft = x < 8 && y >= size - 8;
-          const inAlign = x >= size - 9 && x <= size - 5 && y >= size - 9 && y <= size - 5;
-          if (inTopLeft || inTopRight || inBottomLeft || inAlign) continue;
-
-          const hash = ((x * 37 + y * 17 + seedOffset * 13) ^ (x * y + seedOffset)) % 7;
-          if (hash === 0 || hash === 2 || hash === 5) {
-            rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="#27272a"/>`;
+      const size = version.size;
+      const matrix = Array.from({ length: size }, () => new Array(size).fill(false));
+      const reserved = Array.from({ length: size }, () => new Array(size).fill(false));
+      const setFunctionModule = (x, y, dark) => {
+        if (x >= 0 && x < size && y >= 0 && y < size) {
+          matrix[y][x] = dark;
+          reserved[y][x] = true;
+        }
+      };
+      const drawFinder = (centerX, centerY) => {
+        for (let dy = -1; dy <= 7; dy++) {
+          for (let dx = -1; dx <= 7; dx++) {
+            const distance = Math.max(Math.abs(dx - 3), Math.abs(dy - 3));
+            setFunctionModule(centerX + dx - 3, centerY + dy - 3, distance !== 2 && distance !== 4);
           }
         }
+      };
+      drawFinder(3, 3);
+      drawFinder(size - 4, 3);
+      drawFinder(3, size - 4);
+
+      version.alignment.forEach(center => {
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            setFunctionModule(center + dx, center + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+          }
+        }
+      });
+
+      for (let i = 8; i < size - 8; i++) {
+        setFunctionModule(i, 6, i % 2 === 0);
+        setFunctionModule(6, i, i % 2 === 0);
       }
-      return `<svg viewBox="-1 -1 ${size + 2} ${size + 2}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect x="-1" y="-1" width="${size + 2}" height="${size + 2}" fill="#ffffff"/>${rects}</svg>`;
+
+      const formatData = 1 << 3;
+      let formatRemainder = formatData;
+      for (let i = 0; i < 10; i++) {
+        formatRemainder = (formatRemainder << 1) ^ ((formatRemainder >>> 9) * 0x537);
+      }
+      const formatBits = ((formatData << 10) | formatRemainder) ^ 0x5412;
+      const formatCoordinates = [];
+      for (let i = 0; i <= 5; i++) formatCoordinates.push([8, i]);
+      formatCoordinates.push([8, 7], [8, 8], [7, 8]);
+      for (let i = 9; i < 15; i++) formatCoordinates.push([14 - i, 8]);
+      for (let i = 0; i < 8; i++) formatCoordinates.push([size - 1 - i, 8]);
+      for (let i = 8; i < 15; i++) formatCoordinates.push([8, size - 15 + i]);
+      formatCoordinates.forEach(([x, y]) => { reserved[y][x] = true; });
+      setFunctionModule(8, size - 8, true);
+
+      let bitIndex = 0;
+      let upward = true;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let offset = 0; offset < size; offset++) {
+          const y = upward ? size - 1 - offset : offset;
+          for (let column = 0; column < 2; column++) {
+            const x = right - column;
+            if (reserved[y][x]) continue;
+            const bit = codewordBits[bitIndex++] || 0;
+            matrix[y][x] = Boolean(bit ^ ((x + y) % 2 === 0 ? 1 : 0));
+          }
+        }
+        upward = !upward;
+      }
+
+      formatCoordinates.forEach(([x, y], i) => {
+        matrix[y][x] = ((formatBits >>> i) & 1) !== 0;
+      });
+
+      const darkModules = [];
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (matrix[y][x]) darkModules.push(`M${x} ${y}h1v1h-1z`);
+        }
+      }
+      return `<svg viewBox="-4 -4 ${size + 8} ${size + 8}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect x="-4" y="-4" width="${size + 8}" height="${size + 8}" fill="#fff"/><path d="${darkModules.join("")}" fill="#27272a"/></svg>`;
     }
 
-    document.getElementById("fbQrSvgHolder").innerHTML = buildCrispQrSvg(11);
-    document.getElementById("igQrSvgHolder").innerHTML = buildCrispQrSvg(29);
+    function renderSocialQrs() {
+      [
+        ["fbQrSvgHolder", "fbQrLinkBtn"],
+        ["igQrSvgHolder", "igQrLinkBtn"]
+      ].forEach(([holderId, linkId]) => {
+        const holder = document.getElementById(holderId);
+        try {
+          holder.innerHTML = buildQrSvg(document.getElementById(linkId).href);
+        } catch (error) {
+          console.error("Failed to generate social QR code:", error);
+          holder.textContent = error instanceof RangeError
+            ? "الرابط طويل جدًا لإنشاء رمز QR."
+            : "تعذر إنشاء رمز QR.";
+        }
+      });
+    }
 
     document.getElementById("openSocialQrBtn").addEventListener("click", () => {
       openModal("socialQrModal");
