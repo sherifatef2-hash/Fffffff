@@ -2205,7 +2205,7 @@
       { id: "cat_appetizers", name: "مقبلات وسلطات", imageUrl: "" },
       { id: "cat_add_pizza", name: "إضافات فطير وبيتزا", imageUrl: "" },
       { id: "cat_add_other", name: "إضافات كريب وبروست", imageUrl: "" },
-      { id: "cat_drinks", name: "المشروبات", imageUrl: "" }
+      { id: "cat_drinks", name: "المشروبات", imageUrl: "https://i.ibb.co/7dbwJzL5/IMG-6044.jpg" }
     ];
 
     const DEFAULT_ITEMS = [
@@ -2424,7 +2424,14 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const cats = Array.isArray(parsed.categories) && parsed.categories.length
-            ? parsed.categories.map(c => ({ ...c, imageUrl: c.imageUrl || "" }))
+            ? parsed.categories.map(c => {
+                const defaultCategory = DEFAULT_CATEGORIES.find(d => d.id === c.id);
+                const migratedDrinkImage = c.id === "cat_drinks"
+                  && (!c.imageUrl || c.imageUrl.includes("IMG-6036") || c.imageUrl.includes("IMG-6044"))
+                  ? defaultCategory?.imageUrl || ""
+                  : c.imageUrl || defaultCategory?.imageUrl || "";
+                return { ...c, imageUrl: migratedDrinkImage };
+              })
             : structuredClone(DEFAULT_CATEGORIES);
           return {
             categories: cats,
