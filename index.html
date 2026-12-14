@@ -467,6 +467,36 @@
       min-height: 52px;
     }
 
+    .product-image {
+      display: block;
+      width: 100%;
+      height: 118px;
+      object-fit: cover;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .admin-image-preview {
+      width: 150px;
+      height: 100px;
+      border: 1px dashed #94a3b8;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .admin-image-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
     .product-name {
       font-size: 13.5px;
       font-weight: 900;
@@ -1601,6 +1631,15 @@
                 </select>
               </div>
             </div>
+            <div class="input-group" style="margin-top:8px;">
+              <label for="adminItemImage">صورة الصنف (اختياري)</label>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <input type="file" id="adminItemImage" accept="image/jpeg,image/png,image/webp" />
+                <div id="adminItemImagePreview" class="admin-image-preview">لا توجد صورة</div>
+                <button type="button" class="btn btn-secondary" id="removeAdminItemImageBtn">حذف الصورة</button>
+              </div>
+              <small style="color:#64748b;">اختر صورة JPG أو PNG أو WebP، وسيتم تصغيرها تلقائياً للحفظ.</small>
+            </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px;">
               <div class="input-group">
                 <label>اسم الحجم 1 (مثال: وسط / سوري / السعر)</label>
@@ -2001,6 +2040,8 @@
     let paymentMethod = "كاش عند الاستلام";
     let cart = []; // { uid, itemId, name, sizeLabel, price, qty, note }
     let noteModalContext = null; // { mode: 'new'|'edit', itemId, cartIndex }
+    let adminItemImageData = "";
+    let adminItemImageLoadId = 0;
 
     function loadState() {
       try {
@@ -2133,6 +2174,7 @@
           <article class="product-card ${!item.available ? "unavailable" : ""}">
             ${!item.available ? `<span class="unavailable-badge">نفذت الكمية</span>` : ""}
             <div class="product-card-header">
+              ${item.image ? `<img class="product-image" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" />` : ""}
               <div class="product-name">${escapeHtml(item.name)}</div>
               ${item.desc ? `<div class="product-desc">${escapeHtml(item.desc)}</div>` : ""}
             </div>
@@ -2625,12 +2667,15 @@
     function editAdminItem(itemId) {
       const item = appState.items.find(i => i.id === itemId);
       if (!item) return;
+      adminItemImageLoadId++;
+      document.getElementById("saveAdminItemBtn").disabled = false;
       document.getElementById("editItemId").value = item.id;
       document.getElementById("itemFormHeading").textContent = `✏️ تعديل الصنف: ${item.name}`;
       document.getElementById("adminItemCategory").value = item.categoryId;
       document.getElementById("adminItemName").value = item.name;
       document.getElementById("adminItemDesc").value = item.desc || "";
       document.getElementById("adminItemAvailable").value = String(item.available);
+      setAdminItemImage(item.image || "");
 
       document.getElementById("adminSize1Label").value = item.sizes[0]?.label || "وسط";
       document.getElementById("adminSize1Price").value = item.sizes[0]?.price ?? "";
@@ -2640,16 +2685,87 @@
     }
 
     function resetAdminItemForm() {
+      adminItemImageLoadId++;
+      document.getElementById("saveAdminItemBtn").disabled = false;
       document.getElementById("editItemId").value = "";
       document.getElementById("itemFormHeading").textContent = "➕ إضافة / تعديل صنف";
       document.getElementById("adminItemName").value = "";
       document.getElementById("adminItemDesc").value = "";
       document.getElementById("adminItemAvailable").value = "true";
+      document.getElementById("adminItemImage").value = "";
+      setAdminItemImage("");
       document.getElementById("adminSize1Label").value = "وسط";
       document.getElementById("adminSize1Price").value = "";
       document.getElementById("adminSize2Label").value = "كبير";
       document.getElementById("adminSize2Price").value = "";
     }
+
+    function setAdminItemImage(imageData) {
+      adminItemImageData = imageData;
+      const preview = document.getElementById("adminItemImagePreview");
+      preview.innerHTML = imageData
+        ? `<img src="${escapeHtml(imageData)}" alt="معاينة صورة الصنف" />`
+        : "لا توجد صورة";
+    }
+
+    function optimizeAdminImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("تعذرت قراءة الصورة"));
+        reader.onload = () => {
+          const image = new Image();
+          image.onerror = () => reject(new Error("ملف الصورة غير صالح"));
+          image.onload = () => {
+            const maxDimension = 640;
+            const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(image.width * scale);
+            canvas.height = Math.round(image.height * scale);
+            const context = canvas.getContext("2d");
+            if (!context) return reject(new Error("تعذر تجهيز الصورة"));
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          image.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("adminItemImage").addEventListener("change", async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const loadId = ++adminItemImageLoadId;
+      document.getElementById("saveAdminItemBtn").disabled = false;
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        event.target.value = "";
+        return showToast("⚠️ اختر صورة JPG أو PNG أو WebP", true);
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        event.target.value = "";
+        return showToast("⚠️ حجم الصورة يجب ألا يتجاوز 8 ميجابايت", true);
+      }
+
+      document.getElementById("saveAdminItemBtn").disabled = true;
+      try {
+        const imageData = await optimizeAdminImage(file);
+        if (loadId === adminItemImageLoadId) setAdminItemImage(imageData);
+      } catch {
+        if (loadId === adminItemImageLoadId) {
+          event.target.value = "";
+          showToast("❌ تعذر تحميل الصورة", true);
+        }
+      } finally {
+        if (loadId === adminItemImageLoadId) document.getElementById("saveAdminItemBtn").disabled = false;
+      }
+    });
+
+    document.getElementById("removeAdminItemImageBtn").addEventListener("click", () => {
+      adminItemImageLoadId++;
+      document.getElementById("saveAdminItemBtn").disabled = false;
+      document.getElementById("adminItemImage").value = "";
+      setAdminItemImage("");
+    });
 
     document.getElementById("resetAdminItemFormBtn").addEventListener("click", resetAdminItemForm);
 
@@ -2678,11 +2794,11 @@
       if (editId) {
         const idx = appState.items.findIndex(i => i.id === editId);
         if (idx !== -1) {
-          appState.items[idx] = { id: editId, categoryId, name, desc, available, sizes };
+          appState.items[idx] = { ...appState.items[idx], categoryId, name, desc, available, sizes, image: adminItemImageData };
         }
         showToast("✅ تم تحديث الصنف");
       } else {
-        appState.items.unshift({ id: "it_" + Date.now(), categoryId, name, desc, available, sizes });
+        appState.items.unshift({ id: "it_" + Date.now(), categoryId, name, desc, available, sizes, image: adminItemImageData });
         showToast("✅ تم إضافة الصنف الجديد");
       }
 
