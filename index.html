@@ -387,8 +387,53 @@
       font-weight: 700;
     }
 
-    #deliveryZoneGroup[hidden] {
+    .address-zone-wrapper {
+      position: relative;
+    }
+
+    .delivery-zone-suggestions {
+      position: absolute;
+      z-index: 30;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      background: #fff;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+    }
+
+    .delivery-zone-suggestions[hidden] {
       display: none;
+    }
+
+    .delivery-zone-suggestion {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 9px 10px;
+      background: #fff;
+      color: #0f172a;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .delivery-zone-suggestion:last-child {
+      border-bottom: none;
+    }
+
+    .delivery-zone-suggestion:hover,
+    .delivery-zone-suggestion:focus {
+      background: #ecfdf5;
+      outline: none;
+    }
+
+    .delivery-zone-suggestion small {
+      display: block;
+      margin-top: 3px;
+      color: #475569;
     }
 
     .menu-phone-link {
@@ -1636,14 +1681,10 @@
 
           <div class="input-group" id="addressGroup">
             <label id="addressLabel">العنوان بالتفصيل (اختياري للتيك أواي)</label>
-            <input type="text" id="custAddress" placeholder="المنطقة - الشارع - رقم العقار - الدور والشقة" />
-          </div>
-
-          <div class="input-group" id="deliveryZoneGroup" hidden>
-            <label for="deliveryZoneSelect">منطقة التوصيل *</label>
-            <select id="deliveryZoneSelect">
-              <option value="">اختر المنطقة لمعرفة رسوم التوصيل</option>
-            </select>
+            <div class="address-zone-wrapper">
+              <input type="text" id="custAddress" autocomplete="off" placeholder="المنطقة - الشارع - رقم العقار - الدور والشقة" />
+              <div class="delivery-zone-suggestions" id="deliveryZoneSuggestions" hidden></div>
+            </div>
             <small class="delivery-zone-info" id="deliveryZoneInfo">اختر منطقتك لعرض الرسوم ووقت الوصول.</small>
           </div>
 
@@ -2600,14 +2641,8 @@
     }
 
     function renderDeliveryZoneOptions() {
-      const select = document.getElementById("deliveryZoneSelect");
       const selectedZoneExists = appState.settings.deliveryZones.some(zone => zone.id === selectedDeliveryZoneId);
       if (!selectedZoneExists) selectedDeliveryZoneId = "";
-      select.innerHTML = `<option value="">اختر المنطقة لمعرفة رسوم التوصيل</option>` +
-        appState.settings.deliveryZones.map(zone => `
-          <option value="${escapeHtml(zone.id)}">${escapeHtml(zone.name)} — ${formatMoney(zone.fee)} ج.م</option>
-        `).join("");
-      select.value = selectedDeliveryZoneId;
       const zone = getSelectedDeliveryZone();
       const info = document.getElementById("deliveryZoneInfo");
       if (!zone) {
@@ -2618,6 +2653,76 @@
         ? `وقت الوصول التقريبي: ${zone.timeToCustomer} دقيقة`
         : "وقت الوصول غير محدد";
       info.textContent = `رسوم التوصيل: ${formatMoney(zone.fee)} ج.م — ${eta}`;
+    }
+
+    function normalizeArabicSearch(text) {
+      return String(text || "")
+        .toLocaleLowerCase("ar")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function renderAddressZoneSuggestions() {
+      if (orderType !== "دليفري") {
+        document.getElementById("deliveryZoneSuggestions").hidden = true;
+        return;
+      }
+
+      const addressInput = document.getElementById("custAddress");
+      const addressParts = addressInput.value.split(/[-–]/);
+      const detailAfterZone = addressParts.slice(1).join("-").trim();
+      const query = normalizeArabicSearch(addressParts[0]);
+      const suggestions = document.getElementById("deliveryZoneSuggestions");
+      const selectedZone = getSelectedDeliveryZone();
+
+      if (selectedZone && normalizeArabicSearch(addressInput.value).includes(normalizeArabicSearch(selectedZone.name))) {
+        renderDeliveryZoneOptions();
+        suggestions.hidden = true;
+        suggestions.innerHTML = "";
+        return;
+      } else if (selectedZone) {
+        selectedDeliveryZoneId = "";
+        renderDeliveryZoneOptions();
+      }
+
+      if (!query) {
+        suggestions.hidden = true;
+        suggestions.innerHTML = "";
+        return;
+      }
+
+      const matches = appState.settings.deliveryZones
+        .filter(zone => normalizeArabicSearch(zone.name).includes(query))
+        .slice(0, 8);
+
+      if (!matches.length) {
+        suggestions.hidden = true;
+        suggestions.innerHTML = "";
+        return;
+      }
+
+      suggestions.innerHTML = matches.map(zone => `
+        <button type="button" class="delivery-zone-suggestion" data-zone-id="${escapeHtml(zone.id)}">
+          <strong>${escapeHtml(zone.name)}</strong>
+          <small>رسوم التوصيل: ${formatMoney(zone.fee)} ج.م — ${Number(zone.timeToCustomer) > 0 ? `${zone.timeToCustomer} دقيقة` : "الوقت غير محدد"}</small>
+        </button>
+      `).join("");
+      suggestions.hidden = false;
+
+      suggestions.querySelectorAll(".delivery-zone-suggestion").forEach(button => {
+        button.addEventListener("click", () => {
+          const zone = appState.settings.deliveryZones.find(item => item.id === button.dataset.zoneId);
+          if (!zone) return;
+          selectedDeliveryZoneId = zone.id;
+          addressInput.value = detailAfterZone ? `${zone.name} - ${detailAfterZone}` : `${zone.name} - `;
+          suggestions.hidden = true;
+          renderDeliveryZoneOptions();
+          renderReceipt();
+          addressInput.focus();
+        });
+      });
     }
 
     function calculateTotals() {
@@ -2743,27 +2848,28 @@
 
         const addrLabel = document.getElementById("addressLabel");
         const addrInput = document.getElementById("custAddress");
-        const deliveryZoneGroup = document.getElementById("deliveryZoneGroup");
+        const suggestions = document.getElementById("deliveryZoneSuggestions");
         if (orderType === "دليفري") {
           addrLabel.textContent = "عنوان التوصيل بالتفصيل *";
           addrInput.placeholder = "المنطقة - الشارع - رقم العقار - الدور والشقة";
-          deliveryZoneGroup.hidden = false;
         } else if (orderType === "صالة") {
           addrLabel.textContent = "رقم الطاولة (اختياري)";
           addrInput.placeholder = "مثال: طاولة رقم 4";
-          deliveryZoneGroup.hidden = true;
+          suggestions.hidden = true;
         } else {
           addrLabel.textContent = "العنوان / وقت الاستلام (اختياري للتيك أواي)";
           addrInput.placeholder = "مثال: الاستلام خلال 20 دقيقة";
-          deliveryZoneGroup.hidden = true;
+          suggestions.hidden = true;
         }
         renderReceipt();
       });
     });
 
-    document.getElementById("deliveryZoneSelect").addEventListener("change", event => {
-      selectedDeliveryZoneId = event.target.value;
-      renderReceipt();
+    document.getElementById("custAddress").addEventListener("input", renderAddressZoneSuggestions);
+    document.getElementById("custAddress").addEventListener("blur", () => {
+      setTimeout(() => {
+        document.getElementById("deliveryZoneSuggestions").hidden = true;
+      }, 150);
     });
 
     document.querySelectorAll(".pay-option").forEach(btn => {
@@ -2859,7 +2965,7 @@
       }
       if (orderType === "دليفري" && !deliveryZone) {
         showToast("⚠️ يرجى اختيار منطقة التوصيل لمعرفة الرسوم", true);
-        document.getElementById("deliveryZoneSelect").focus();
+        document.getElementById("custAddress").focus();
         return;
       }
 
