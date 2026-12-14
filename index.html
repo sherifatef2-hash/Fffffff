@@ -2035,11 +2035,30 @@
               <div class="kpi-label">طلبات إنستا باي</div>
               <div class="kpi-value" id="kpiInstaTotal" style="color:#6d28d9;">0 ج.م</div>
             </div>
+            <div class="kpi-card">
+              <div class="kpi-label">قيد التنفيذ</div>
+              <div class="kpi-value" id="kpiActiveOrders" style="color:#d97706;">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">تم تسليمها</div>
+              <div class="kpi-value" id="kpiDeliveredOrders" style="color:#16a34a;">0</div>
+            </div>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <h4 style="font-size:14px;font-weight:900;">🧾 سجل الطلبات المرسلة</h4>
-            <button type="button" class="btn btn-danger" id="resetDailyShiftBtn">🗑️ تصفير الوردية (مسح السجل)</button>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="orderStatusFilter" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:7px;font-weight:800;">
+                <option value="الكل">كل الحالات</option>
+                <option value="جديد">جديد</option>
+                <option value="قيد التحضير">قيد التحضير</option>
+                <option value="جاهز للتسليم">جاهز للتسليم</option>
+                <option value="في الطريق">في الطريق</option>
+                <option value="تم التسليم">تم التسليم</option>
+                <option value="ملغي">ملغي</option>
+              </select>
+              <button type="button" class="btn btn-danger" id="resetDailyShiftBtn">🗑️ تصفير الوردية (مسح السجل)</button>
+            </div>
           </div>
 
           <div class="admin-table-wrap" style="max-height:320px;overflow-y:auto;">
@@ -2053,6 +2072,7 @@
                   <th>الدفع</th>
                   <th>الأصناف</th>
                   <th>الصافي</th>
+                  <th>حالة الطلب</th>
                 </tr>
               </thead>
               <tbody id="adminOrdersTableBody"></tbody>
@@ -2093,6 +2113,7 @@
     let WHATSAPP_NUMBER = "201000961452";
 
     const STORAGE_KEY = "baba_ali_pos_v3";
+    const ORDER_STATUSES = ["جديد", "قيد التحضير", "جاهز للتسليم", "في الطريق", "تم التسليم", "ملغي"];
 
     // =========================================================================
     // قائمة مناطق التوصيل وأسعار الخدمة المطابقة للجدول المرفق
@@ -2438,7 +2459,12 @@
             items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : structuredClone(DEFAULT_ITEMS),
             zones: Array.isArray(parsed.zones) && parsed.zones.length ? parsed.zones : structuredClone(DEFAULT_DELIVERY_ZONES),
             settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-            orders: Array.isArray(parsed.orders) ? parsed.orders : []
+            orders: Array.isArray(parsed.orders)
+              ? parsed.orders.map(o => ({
+                  ...o,
+                  status: ORDER_STATUSES.includes(o.status) ? o.status : "جديد"
+                }))
+              : []
           };
         }
       } catch (e) {
@@ -2920,6 +2946,7 @@
         id: orderNum,
         timestamp: new Date().toISOString(),
         timeStr: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
+        status: "جديد",
         customerName: name,
         customerPhone: phone,
         zoneName: selectedZone ? selectedZone.name : "",
@@ -3531,19 +3558,27 @@
       const totalRev = orders.reduce((s, o) => s + Number(o.net || 0), 0);
       const cashRev = orders.filter(o => o.paymentMethod === "كاش عند الاستلام").reduce((s, o) => s + Number(o.net || 0), 0);
       const instaRev = orders.filter(o => o.paymentMethod === "تحويل إنستا باي").reduce((s, o) => s + Number(o.net || 0), 0);
+      const activeOrders = orders.filter(o => o.status && !["تم التسليم", "ملغي"].includes(o.status)).length;
+      const deliveredOrders = orders.filter(o => o.status === "تم التسليم").length;
+      const statusFilter = document.getElementById("orderStatusFilter")?.value || "الكل";
+      const filteredOrders = statusFilter === "الكل"
+        ? orders
+        : orders.filter(o => (o.status || "جديد") === statusFilter);
 
       document.getElementById("kpiTotalRevenue").textContent = `${formatMoney(totalRev)} ج.م`;
       document.getElementById("kpiOrderCount").textContent = orders.length;
       document.getElementById("kpiCashTotal").textContent = `${formatMoney(cashRev)} ج.م`;
       document.getElementById("kpiInstaTotal").textContent = `${formatMoney(instaRev)} ج.م`;
+      document.getElementById("kpiActiveOrders").textContent = activeOrders;
+      document.getElementById("kpiDeliveredOrders").textContent = deliveredOrders;
 
       const tbody = document.getElementById("adminOrdersTableBody");
-      if (!orders.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#64748b;">لا توجد طلبات مسجلة في الوردية الحالية</td></tr>`;
+      if (!filteredOrders.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:20px;color:#64748b;">لا توجد طلبات مطابقة للحالة المحددة</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = orders.map(o => `
+      tbody.innerHTML = filteredOrders.map(o => `
         <tr>
           <td><strong>${escapeHtml(o.id)}</strong></td>
           <td>${escapeHtml(o.timeStr || "")}</td>
@@ -3552,9 +3587,26 @@
           <td>${escapeHtml(o.paymentMethod)}</td>
           <td style="max-width:220px;">${escapeHtml(o.itemsSummary)}</td>
           <td style="font-weight:900;color:#16a34a;">${formatMoney(o.net)} ج.م</td>
+          <td>
+            <select class="order-status-select" data-order-id="${escapeHtml(o.id)}" style="padding:6px;border:1px solid #cbd5e1;border-radius:7px;font-weight:800;width:135px;">
+              ${ORDER_STATUSES.map(status => `<option value="${status}" ${(o.status || "جديد") === status ? "selected" : ""}>${status}</option>`).join("")}
+            </select>
+          </td>
         </tr>
       `).join("");
     }
+
+    document.getElementById("orderStatusFilter").addEventListener("change", renderAdminOrders);
+    document.getElementById("adminOrdersTableBody").addEventListener("change", event => {
+      const select = event.target.closest(".order-status-select");
+      if (!select) return;
+      const order = appState.orders.find(o => o.id === select.dataset.orderId);
+      if (!order) return;
+      order.status = select.value;
+      saveState();
+      renderAdminOrders();
+      showToast(`تم تغيير حالة الطلب إلى: ${select.value}`);
+    });
 
     document.getElementById("resetDailyShiftBtn").addEventListener("click", () => {
       if (!confirm("هل أنت متأكد من تصفير الوردية ومسح جميع الطلبات المسجلة؟")) return;
