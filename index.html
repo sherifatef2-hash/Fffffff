@@ -366,6 +366,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
       user-select: none;
     }
 
@@ -386,10 +387,12 @@
     }
 
     .cat-tile-image {
-      width: 32px;
-      height: 32px;
+      width: 38px;
+      height: 38px;
       object-fit: cover;
-      border-radius: 4px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
       flex: 0 0 auto;
     }
 
@@ -1891,21 +1894,21 @@
     // البيانات الافتراضية الكاملة المستخرجة بدقة من المنيو وشاشة الكاشير
     // =========================================================================
     const DEFAULT_CATEGORIES = [
-      { id: "cat_fetir_savory", name: "فطير حادق" },
-      { id: "cat_pizza", name: "البيتزا" },
-      { id: "cat_pasta", name: "مكرونات" },
-      { id: "cat_fetir_sweet", name: "فطير حلو" },
-      { id: "cat_fetir_wich", name: "فطير ويتش" },
-      { id: "cat_mshaltet", name: "فطير مشلتت" },
-      { id: "cat_crepe_savory", name: "كريب حادق" },
-      { id: "cat_crepe_sweet", name: "كريب حلو" },
-      { id: "cat_sandwiches", name: "سندوتشات" },
-      { id: "cat_broast_meals", name: "وجبات البروست" },
-      { id: "cat_broast_sand", name: "سندوتشات البروست" },
-      { id: "cat_appetizers", name: "مقبلات وسلطات" },
-      { id: "cat_add_pizza", name: "إضافات فطير وبيتزا" },
-      { id: "cat_add_other", name: "إضافات كريب وبروست" },
-      { id: "cat_drinks", name: "المشروبات" }
+      { id: "cat_fetir_savory", name: "فطير حادق", image: "assets/categories/fetir-savory.svg" },
+      { id: "cat_pizza", name: "البيتزا", image: "assets/categories/pizza.svg" },
+      { id: "cat_pasta", name: "مكرونات", image: "assets/categories/pasta.svg" },
+      { id: "cat_fetir_sweet", name: "فطير حلو", image: "assets/categories/fetir-sweet.svg" },
+      { id: "cat_fetir_wich", name: "فطير ويتش", image: "assets/categories/fetir-swich.svg" },
+      { id: "cat_mshaltet", name: "فطير مشلتت", image: "assets/categories/mshaltet.svg" },
+      { id: "cat_crepe_savory", name: "كريب حادق", image: "assets/categories/crepe-savory.svg" },
+      { id: "cat_crepe_sweet", name: "كريب حلو", image: "assets/categories/crepe-sweet.svg" },
+      { id: "cat_sandwiches", name: "سندوتشات", image: "assets/categories/sandwich.svg" },
+      { id: "cat_broast_meals", name: "وجبات البروست", image: "assets/categories/broast-meals.svg" },
+      { id: "cat_broast_sand", name: "سندوتشات البروست", image: "assets/categories/broast-sand.svg" },
+      { id: "cat_appetizers", name: "مقبلات وسلطات", image: "assets/categories/appetizers.svg" },
+      { id: "cat_add_pizza", name: "إضافات فطير وبيتزا", image: "assets/categories/add-pizza.svg" },
+      { id: "cat_add_other", name: "إضافات كريب وبروست", image: "assets/categories/add-other.svg" },
+      { id: "cat_drinks", name: "المشروبات", image: "assets/categories/drinks.svg" }
     ];
 
     const DEFAULT_ITEMS = [
@@ -2123,8 +2126,17 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const savedCategories = Array.isArray(parsed.categories) && parsed.categories.length
+            ? parsed.categories
+            : structuredClone(DEFAULT_CATEGORIES);
+          const categories = savedCategories.map(cat => {
+            const defaultCategory = DEFAULT_CATEGORIES.find(item => item.id === cat.id);
+            return defaultCategory && !cat.image
+              ? { ...cat, image: defaultCategory.image }
+              : cat;
+          });
           return {
-            categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : structuredClone(DEFAULT_CATEGORIES),
+            categories,
             items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : structuredClone(DEFAULT_ITEMS),
             settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
             orders: Array.isArray(parsed.orders) ? parsed.orders : []
