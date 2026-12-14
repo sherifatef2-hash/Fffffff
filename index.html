@@ -385,6 +385,21 @@
       color: #fef08a;
     }
 
+    .cat-tile-image {
+      width: 32px;
+      height: 32px;
+      object-fit: cover;
+      border-radius: 4px;
+      flex: 0 0 auto;
+    }
+
+    .admin-category-thumb {
+      width: 28px;
+      height: 28px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
     /* Products Grid */
     .products-container {
       background: #cfd6de;
@@ -1602,6 +1617,9 @@
             <h4>➕ إضافة قسم جديد</h4>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input type="text" id="newCategoryName" placeholder="اسم القسم الجديد..." style="flex:1;min-width:180px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:5px;" />
+              <input type="hidden" id="newCategoryImageUrl" />
+              <button type="button" class="btn btn-secondary" id="openNewCategoryImageBtn" title="إضافة رابط صورة للقسم">🖼️ إضافة صورة</button>
+              <small id="newCategoryImageStatus" style="align-self:center;color:#64748b;">بدون صورة</small>
               <button type="button" class="btn btn-primary" id="addCategoryBtn">إضافة قسم</button>
             </div>
             <div id="adminCategoryPills" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
@@ -1632,13 +1650,18 @@
               </div>
             </div>
             <div class="input-group" style="margin-top:8px;">
-              <label for="adminItemImage">صورة الصنف (اختياري)</label>
+              <label for="adminItemImageUrl">رابط صورة الصنف (اختياري)</label>
+              <input type="url" id="adminItemImageUrl" dir="ltr" placeholder="https://example.com/image.jpg" />
+              <small style="color:#64748b;">أدخل رابطاً مباشراً للصورة، أو ارفع ملفاً من جهازك بالأسفل.</small>
+            </div>
+            <div class="input-group">
+              <label for="adminItemImage">رفع صورة من الجهاز (اختياري)</label>
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <input type="file" id="adminItemImage" accept="image/jpeg,image/png,image/webp" />
                 <div id="adminItemImagePreview" class="admin-image-preview">لا توجد صورة</div>
                 <button type="button" class="btn btn-secondary" id="removeAdminItemImageBtn">حذف الصورة</button>
               </div>
-              <small style="color:#64748b;">اختر صورة JPG أو PNG أو WebP، وسيتم تصغيرها تلقائياً للحفظ.</small>
+              <small style="color:#64748b;">اختر صورة JPG أو PNG أو WebP، وسيتم تصغيرها تلقائياً للحفظ. عند استخدام الرابط لن تحتاج لرفع ملف.</small>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px;">
               <div class="input-group">
@@ -1794,6 +1817,57 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: EDIT MENU CATEGORY ================= -->
+  <div class="modal-overlay" id="categoryEditModal">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>✏️ تعديل القسم</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('categoryEditModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editCategoryId" />
+        <div class="input-group">
+          <label for="editCategoryName">اسم القسم</label>
+          <input type="text" id="editCategoryName" />
+        </div>
+        <div class="input-group">
+          <label>صورة القسم</label>
+          <input type="hidden" id="editCategoryImageUrl" />
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="openEditCategoryImageBtn">🖼️ إضافة / تغيير الصورة</button>
+            <small id="editCategoryImageStatus" style="color:#64748b;">بدون صورة</small>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('categoryEditModal')">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="saveCategoryBtn">حفظ القسم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CATEGORY IMAGE LINK ================= -->
+  <div class="modal-overlay" id="categoryImageLinkModal">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>🖼️ رابط صورة القسم</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('categoryImageLinkModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label for="categoryImageLinkInput">رابط مباشر للصورة</label>
+          <input type="url" id="categoryImageLinkInput" dir="ltr" placeholder="https://example.com/category.jpg" />
+          <small style="color:#64748b;">اترك الحقل فارغاً ثم احفظ لإزالة الصورة.</small>
+        </div>
+        <div id="categoryImageLinkPreview" class="admin-image-preview">معاينة الصورة</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('categoryImageLinkModal')">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="saveCategoryImageLinkBtn">حفظ الرابط</button>
       </div>
     </div>
   </div>
@@ -2042,6 +2116,7 @@
     let noteModalContext = null; // { mode: 'new'|'edit', itemId, cartIndex }
     let adminItemImageData = "";
     let adminItemImageLoadId = 0;
+    let categoryImageLinkTargetId = "";
 
     function loadState() {
       try {
@@ -2122,7 +2197,10 @@
       const grid = document.getElementById("categoryGrid");
       grid.innerHTML = appState.categories.map(cat => {
         const isActive = !searchQuery && cat.id === activeCategoryId;
-        return `<button type="button" class="cat-tile ${isActive ? "active" : ""}" data-cat-id="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</button>`;
+        return `<button type="button" class="cat-tile ${isActive ? "active" : ""}" data-cat-id="${escapeHtml(cat.id)}">
+          ${cat.image ? `<img class="cat-tile-image" src="${escapeHtml(cat.image)}" alt="" />` : ""}
+          <span>${escapeHtml(cat.name)}</span>
+        </button>`;
       }).join("");
 
       grid.querySelectorAll(".cat-tile").forEach(btn => {
@@ -2573,6 +2651,7 @@
 
       pills.innerHTML = appState.categories.map(c => `
         <span style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #94a3b8;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700;">
+          ${c.image ? `<img class="admin-category-thumb" src="${escapeHtml(c.image)}" alt="" />` : ""}
           ${escapeHtml(c.name)}
           <button type="button" onclick="editCategoryPrompt('${escapeHtml(c.id)}')" style="border:none;background:none;cursor:pointer;" title="تعديل">✏️</button>
           <button type="button" onclick="deleteCategory('${escapeHtml(c.id)}')" style="border:none;background:none;cursor:pointer;color:#dc2626;" title="حذف">🗑️</button>
@@ -2586,9 +2665,13 @@
 
     document.getElementById("addCategoryBtn").addEventListener("click", () => {
       const name = document.getElementById("newCategoryName").value.trim();
+      const image = document.getElementById("newCategoryImageUrl").value.trim();
       if (!name) return showToast("⚠️ اكتب اسم القسم", true);
-      appState.categories.push({ id: "cat_" + Date.now(), name });
+      if (image && !isValidCategoryImageUrl(image)) return showToast("⚠️ أدخل رابط صورة صحيحاً (http أو https)", true);
+      appState.categories.push({ id: "cat_" + Date.now(), name, image });
       document.getElementById("newCategoryName").value = "";
+      document.getElementById("newCategoryImageUrl").value = "";
+      updateCategoryImageStatus("newCategoryImageUrl", "newCategoryImageStatus");
       saveState();
       renderCategories();
       renderAdminCategories();
@@ -2598,17 +2681,88 @@
     function editCategoryPrompt(catId) {
       const cat = appState.categories.find(c => c.id === catId);
       if (!cat) return;
-      const newName = prompt("تعديل اسم القسم:", cat.name);
-      if (newName && newName.trim()) {
-        cat.name = newName.trim();
-        saveState();
-        renderCategories();
-        renderProducts();
-        renderAdminCategories();
-        renderAdminItemsTable();
-        showToast("✅ تم تعديل القسم");
+      document.getElementById("editCategoryId").value = cat.id;
+      document.getElementById("editCategoryName").value = cat.name;
+      document.getElementById("editCategoryImageUrl").value = cat.image || "";
+      updateCategoryImageStatus("editCategoryImageUrl", "editCategoryImageStatus");
+      openModal("categoryEditModal");
+    }
+
+    function isValidCategoryImageUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === "http:" || url.protocol === "https:";
+      } catch {
+        return false;
       }
     }
+
+    function updateCategoryImageStatus(inputId, statusId) {
+      document.getElementById(statusId).textContent =
+        document.getElementById(inputId).value.trim() ? "تم تحديد صورة" : "بدون صورة";
+    }
+
+    function openCategoryImageLinkModal(targetId) {
+      categoryImageLinkTargetId = targetId;
+      const currentImage = document.getElementById(targetId).value.trim();
+      document.getElementById("categoryImageLinkInput").value = currentImage;
+      updateCategoryImageLinkPreview(currentImage);
+      openModal("categoryImageLinkModal");
+    }
+
+    function updateCategoryImageLinkPreview(imageUrl) {
+      const preview = document.getElementById("categoryImageLinkPreview");
+      preview.innerHTML = imageUrl
+        ? `<img src="${escapeHtml(imageUrl)}" alt="معاينة صورة القسم" />`
+        : "معاينة الصورة";
+    }
+
+    document.getElementById("openNewCategoryImageBtn").addEventListener("click", () => {
+      openCategoryImageLinkModal("newCategoryImageUrl");
+    });
+
+    document.getElementById("openEditCategoryImageBtn").addEventListener("click", () => {
+      openCategoryImageLinkModal("editCategoryImageUrl");
+    });
+
+    document.getElementById("categoryImageLinkInput").addEventListener("input", event => {
+      updateCategoryImageLinkPreview(event.target.value.trim());
+    });
+
+    document.getElementById("saveCategoryImageLinkBtn").addEventListener("click", () => {
+      const imageUrl = document.getElementById("categoryImageLinkInput").value.trim();
+      if (imageUrl && !isValidCategoryImageUrl(imageUrl)) {
+        return showToast("⚠️ أدخل رابط صورة صحيحاً يبدأ بـ http أو https", true);
+      }
+
+      document.getElementById(categoryImageLinkTargetId).value = imageUrl;
+      if (categoryImageLinkTargetId === "newCategoryImageUrl") {
+        updateCategoryImageStatus("newCategoryImageUrl", "newCategoryImageStatus");
+      } else {
+        updateCategoryImageStatus("editCategoryImageUrl", "editCategoryImageStatus");
+      }
+      closeModal("categoryImageLinkModal");
+    });
+
+    document.getElementById("saveCategoryBtn").addEventListener("click", () => {
+      const categoryId = document.getElementById("editCategoryId").value;
+      const cat = appState.categories.find(c => c.id === categoryId);
+      const name = document.getElementById("editCategoryName").value.trim();
+      const image = document.getElementById("editCategoryImageUrl").value.trim();
+      if (!cat) return showToast("⚠️ القسم غير موجود", true);
+      if (!name) return showToast("⚠️ اكتب اسم القسم", true);
+      if (image && !isValidCategoryImageUrl(image)) return showToast("⚠️ أدخل رابط صورة صحيحاً (http أو https)", true);
+
+      cat.name = name;
+      cat.image = image;
+      saveState();
+      closeModal("categoryEditModal");
+      renderCategories();
+      renderProducts();
+      renderAdminCategories();
+      renderAdminItemsTable();
+      showToast("✅ تم حفظ القسم");
+    });
 
     function deleteCategory(catId) {
       if (appState.categories.length <= 1) return showToast("⚠️ يجب بقاء قسم واحد على الأقل", true);
@@ -2702,10 +2856,22 @@
 
     function setAdminItemImage(imageData) {
       adminItemImageData = imageData;
+      document.getElementById("adminItemImageUrl").value =
+        imageData && !imageData.startsWith("data:image/") ? imageData : "";
       const preview = document.getElementById("adminItemImagePreview");
       preview.innerHTML = imageData
         ? `<img src="${escapeHtml(imageData)}" alt="معاينة صورة الصنف" />`
         : "لا توجد صورة";
+    }
+
+    function isValidAdminItemImageSource(source) {
+      if (source.startsWith("data:image/")) return true;
+      try {
+        const url = new URL(source, window.location.href);
+        return url.protocol === "http:" || url.protocol === "https:";
+      } catch {
+        return false;
+      }
     }
 
     function optimizeAdminImage(file) {
@@ -2760,6 +2926,13 @@
       }
     });
 
+    document.getElementById("adminItemImageUrl").addEventListener("input", event => {
+      adminItemImageLoadId++;
+      document.getElementById("saveAdminItemBtn").disabled = false;
+      document.getElementById("adminItemImage").value = "";
+      setAdminItemImage(event.target.value.trim());
+    });
+
     document.getElementById("removeAdminItemImageBtn").addEventListener("click", () => {
       adminItemImageLoadId++;
       document.getElementById("saveAdminItemBtn").disabled = false;
@@ -2782,6 +2955,9 @@
       const s2PriceRaw = document.getElementById("adminSize2Price").value;
       const s2Price = s2PriceRaw !== "" ? parseFloat(s2PriceRaw) : NaN;
 
+      if (adminItemImageData && !isValidAdminItemImageSource(adminItemImageData)) {
+        return showToast("⚠️ أدخل رابط صورة صحيحاً (http أو https)", true);
+      }
       if (!name || isNaN(s1Price) || s1Price < 0) {
         return showToast("⚠️ يرجى إدخال اسم الصنف والسعر الأول بشكل صحيح", true);
       }
