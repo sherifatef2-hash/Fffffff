@@ -1632,13 +1632,18 @@
               </div>
             </div>
             <div class="input-group" style="margin-top:8px;">
-              <label for="adminItemImage">صورة الصنف (اختياري)</label>
+              <label for="adminItemImageUrl">رابط صورة الصنف (اختياري)</label>
+              <input type="url" id="adminItemImageUrl" dir="ltr" placeholder="https://example.com/image.jpg" />
+              <small style="color:#64748b;">أدخل رابطاً مباشراً للصورة، أو ارفع ملفاً من جهازك بالأسفل.</small>
+            </div>
+            <div class="input-group">
+              <label for="adminItemImage">رفع صورة من الجهاز (اختياري)</label>
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <input type="file" id="adminItemImage" accept="image/jpeg,image/png,image/webp" />
                 <div id="adminItemImagePreview" class="admin-image-preview">لا توجد صورة</div>
                 <button type="button" class="btn btn-secondary" id="removeAdminItemImageBtn">حذف الصورة</button>
               </div>
-              <small style="color:#64748b;">اختر صورة JPG أو PNG أو WebP، وسيتم تصغيرها تلقائياً للحفظ.</small>
+              <small style="color:#64748b;">اختر صورة JPG أو PNG أو WebP، وسيتم تصغيرها تلقائياً للحفظ. عند استخدام الرابط لن تحتاج لرفع ملف.</small>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px;">
               <div class="input-group">
@@ -2702,10 +2707,22 @@
 
     function setAdminItemImage(imageData) {
       adminItemImageData = imageData;
+      document.getElementById("adminItemImageUrl").value =
+        imageData && !imageData.startsWith("data:image/") ? imageData : "";
       const preview = document.getElementById("adminItemImagePreview");
       preview.innerHTML = imageData
         ? `<img src="${escapeHtml(imageData)}" alt="معاينة صورة الصنف" />`
         : "لا توجد صورة";
+    }
+
+    function isValidAdminItemImageSource(source) {
+      if (source.startsWith("data:image/")) return true;
+      try {
+        const url = new URL(source, window.location.href);
+        return url.protocol === "http:" || url.protocol === "https:";
+      } catch {
+        return false;
+      }
     }
 
     function optimizeAdminImage(file) {
@@ -2760,6 +2777,13 @@
       }
     });
 
+    document.getElementById("adminItemImageUrl").addEventListener("input", event => {
+      adminItemImageLoadId++;
+      document.getElementById("saveAdminItemBtn").disabled = false;
+      document.getElementById("adminItemImage").value = "";
+      setAdminItemImage(event.target.value.trim());
+    });
+
     document.getElementById("removeAdminItemImageBtn").addEventListener("click", () => {
       adminItemImageLoadId++;
       document.getElementById("saveAdminItemBtn").disabled = false;
@@ -2782,6 +2806,9 @@
       const s2PriceRaw = document.getElementById("adminSize2Price").value;
       const s2Price = s2PriceRaw !== "" ? parseFloat(s2PriceRaw) : NaN;
 
+      if (adminItemImageData && !isValidAdminItemImageSource(adminItemImageData)) {
+        return showToast("⚠️ أدخل رابط صورة صحيحاً (http أو https)", true);
+      }
       if (!name || isNaN(s1Price) || s1Price < 0) {
         return showToast("⚠️ يرجى إدخال اسم الصنف والسعر الأول بشكل صحيح", true);
       }
