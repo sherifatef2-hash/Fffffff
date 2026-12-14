@@ -242,6 +242,22 @@
       color: #fff;
     }
 
+    .share-menu-link-btn {
+      background: #15803d;
+      color: #fff;
+      border: 1px solid #22c55e;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 800;
+      transition: background 0.15s;
+    }
+
+    .share-menu-link-btn:hover {
+      background: #166534;
+    }
+
     /* ================= MAIN WORKSPACE LAYOUT ================= */
     .pos-workspace {
       display: grid;
@@ -1475,6 +1491,9 @@
       <button type="button" class="music-toggle-btn" id="musicToggleBtn" title="تشغيل أو كتم الموسيقى الهادئة">
         🔇 موسيقى
       </button>
+      <button type="button" class="share-menu-link-btn" id="shareMenuLinkBtn">
+        🔗 مشاركة رابط المنيو
+      </button>
       <button type="button" class="admin-trigger-btn" id="openAdminLoginBtn" title="لوحة التحكم">
         ⚙️ <span>الإدارة</span>
       </button>
@@ -1999,6 +2018,7 @@
     let WHATSAPP_NUMBER = "201000961452"; // مثال placeholder: "201000XXXXXXX"
 
     const STORAGE_KEY = "baba_ali_pos_v1";
+    const PUBLIC_MENU_URL = "https://sherifatef2-hash.github.io/Fffffff/";
 
     // =========================================================================
     // البيانات الافتراضية الكاملة المستخرجة بدقة من المنيو وشاشة الكاشير
@@ -2591,6 +2611,27 @@
         document.execCommand("copy");
         ta.remove();
         showToast(`📋 تم نسخ رقم إنستا باي: ${num}`);
+      }
+    });
+
+    document.getElementById("shareMenuLinkBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(PUBLIC_MENU_URL);
+        showToast("🔗 تم نسخ رابط المنيو");
+      } catch {
+        const textArea = document.createElement("textarea");
+        textArea.value = PUBLIC_MENU_URL;
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+        document.body.appendChild(textArea);
+        textArea.select();
+        const copied = document.execCommand("copy");
+        textArea.remove();
+        if (copied) {
+          showToast("🔗 تم نسخ رابط المنيو");
+        } else {
+          showToast(`تعذر النسخ، انسخ الرابط يدويًا: ${PUBLIC_MENU_URL}`, true);
+        }
       }
     });
 
