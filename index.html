@@ -1617,7 +1617,9 @@
             <h4>➕ إضافة قسم جديد</h4>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input type="text" id="newCategoryName" placeholder="اسم القسم الجديد..." style="flex:1;min-width:180px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:5px;" />
-              <input type="url" id="newCategoryImageUrl" dir="ltr" placeholder="رابط صورة القسم (اختياري)" style="flex:1;min-width:180px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:5px;" />
+              <input type="hidden" id="newCategoryImageUrl" />
+              <button type="button" class="btn btn-secondary" id="openNewCategoryImageBtn" title="إضافة رابط صورة للقسم">🖼️ إضافة صورة</button>
+              <small id="newCategoryImageStatus" style="align-self:center;color:#64748b;">بدون صورة</small>
               <button type="button" class="btn btn-primary" id="addCategoryBtn">إضافة قسم</button>
             </div>
             <div id="adminCategoryPills" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
@@ -1833,14 +1835,39 @@
           <input type="text" id="editCategoryName" />
         </div>
         <div class="input-group">
-          <label for="editCategoryImageUrl">رابط صورة القسم (اختياري)</label>
-          <input type="url" id="editCategoryImageUrl" dir="ltr" placeholder="https://example.com/category.jpg" />
-          <small style="color:#64748b;">أدخل رابطاً مباشراً للصورة. اتركه فارغاً لإزالة الصورة.</small>
+          <label>صورة القسم</label>
+          <input type="hidden" id="editCategoryImageUrl" />
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="openEditCategoryImageBtn">🖼️ إضافة / تغيير الصورة</button>
+            <small id="editCategoryImageStatus" style="color:#64748b;">بدون صورة</small>
+          </div>
         </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" onclick="closeModal('categoryEditModal')">إلغاء</button>
         <button type="button" class="btn btn-primary" id="saveCategoryBtn">حفظ القسم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CATEGORY IMAGE LINK ================= -->
+  <div class="modal-overlay" id="categoryImageLinkModal">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>🖼️ رابط صورة القسم</h3>
+        <button type="button" class="modal-close-btn" onclick="closeModal('categoryImageLinkModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label for="categoryImageLinkInput">رابط مباشر للصورة</label>
+          <input type="url" id="categoryImageLinkInput" dir="ltr" placeholder="https://example.com/category.jpg" />
+          <small style="color:#64748b;">اترك الحقل فارغاً ثم احفظ لإزالة الصورة.</small>
+        </div>
+        <div id="categoryImageLinkPreview" class="admin-image-preview">معاينة الصورة</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('categoryImageLinkModal')">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="saveCategoryImageLinkBtn">حفظ الرابط</button>
       </div>
     </div>
   </div>
@@ -2089,6 +2116,7 @@
     let noteModalContext = null; // { mode: 'new'|'edit', itemId, cartIndex }
     let adminItemImageData = "";
     let adminItemImageLoadId = 0;
+    let categoryImageLinkTargetId = "";
 
     function loadState() {
       try {
@@ -2643,6 +2671,7 @@
       appState.categories.push({ id: "cat_" + Date.now(), name, image });
       document.getElementById("newCategoryName").value = "";
       document.getElementById("newCategoryImageUrl").value = "";
+      updateCategoryImageStatus("newCategoryImageUrl", "newCategoryImageStatus");
       saveState();
       renderCategories();
       renderAdminCategories();
@@ -2655,6 +2684,7 @@
       document.getElementById("editCategoryId").value = cat.id;
       document.getElementById("editCategoryName").value = cat.name;
       document.getElementById("editCategoryImageUrl").value = cat.image || "";
+      updateCategoryImageStatus("editCategoryImageUrl", "editCategoryImageStatus");
       openModal("categoryEditModal");
     }
 
@@ -2666,6 +2696,53 @@
         return false;
       }
     }
+
+    function updateCategoryImageStatus(inputId, statusId) {
+      document.getElementById(statusId).textContent =
+        document.getElementById(inputId).value.trim() ? "تم تحديد صورة" : "بدون صورة";
+    }
+
+    function openCategoryImageLinkModal(targetId) {
+      categoryImageLinkTargetId = targetId;
+      const currentImage = document.getElementById(targetId).value.trim();
+      document.getElementById("categoryImageLinkInput").value = currentImage;
+      updateCategoryImageLinkPreview(currentImage);
+      openModal("categoryImageLinkModal");
+    }
+
+    function updateCategoryImageLinkPreview(imageUrl) {
+      const preview = document.getElementById("categoryImageLinkPreview");
+      preview.innerHTML = imageUrl
+        ? `<img src="${escapeHtml(imageUrl)}" alt="معاينة صورة القسم" />`
+        : "معاينة الصورة";
+    }
+
+    document.getElementById("openNewCategoryImageBtn").addEventListener("click", () => {
+      openCategoryImageLinkModal("newCategoryImageUrl");
+    });
+
+    document.getElementById("openEditCategoryImageBtn").addEventListener("click", () => {
+      openCategoryImageLinkModal("editCategoryImageUrl");
+    });
+
+    document.getElementById("categoryImageLinkInput").addEventListener("input", event => {
+      updateCategoryImageLinkPreview(event.target.value.trim());
+    });
+
+    document.getElementById("saveCategoryImageLinkBtn").addEventListener("click", () => {
+      const imageUrl = document.getElementById("categoryImageLinkInput").value.trim();
+      if (imageUrl && !isValidCategoryImageUrl(imageUrl)) {
+        return showToast("⚠️ أدخل رابط صورة صحيحاً يبدأ بـ http أو https", true);
+      }
+
+      document.getElementById(categoryImageLinkTargetId).value = imageUrl;
+      if (categoryImageLinkTargetId === "newCategoryImageUrl") {
+        updateCategoryImageStatus("newCategoryImageUrl", "newCategoryImageStatus");
+      } else {
+        updateCategoryImageStatus("editCategoryImageUrl", "editCategoryImageStatus");
+      }
+      closeModal("categoryImageLinkModal");
+    });
 
     document.getElementById("saveCategoryBtn").addEventListener("click", () => {
       const categoryId = document.getElementById("editCategoryId").value;
