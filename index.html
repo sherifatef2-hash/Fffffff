@@ -1685,7 +1685,7 @@
               <input type="text" id="custAddress" autocomplete="off" placeholder="المنطقة - الشارع - رقم العقار - الدور والشقة" />
               <div class="delivery-zone-suggestions" id="deliveryZoneSuggestions" hidden></div>
             </div>
-            <small class="delivery-zone-info" id="deliveryZoneInfo">اختر منطقتك لعرض الرسوم ووقت الوصول.</small>
+            <small class="delivery-zone-info" id="deliveryZoneInfo">اختر منطقتك لعرض رسوم التوصيل.</small>
           </div>
 
           <div class="input-group">
@@ -1942,14 +1942,13 @@
             </div>
           </div>
           <div class="admin-box">
-            <h4>🛵 مناطق التوصيل والرسوم والوقت المتوقع</h4>
+            <h4>🛵 مناطق التوصيل والرسوم</h4>
             <div class="admin-table-wrap" style="max-height:320px;overflow-y:auto;">
               <table class="admin-table">
                 <thead>
                   <tr>
                     <th>المنطقة</th>
                     <th>رسوم التوصيل (ج.م)</th>
-                    <th>وقت الوصول (دقيقة)</th>
                     <th>إجراءات</th>
                   </tr>
                 </thead>
@@ -1964,10 +1963,6 @@
               <div class="input-group">
                 <label for="newDeliveryZoneFee">رسوم التوصيل (ج.م)</label>
                 <input type="number" id="newDeliveryZoneFee" min="0" placeholder="0" />
-              </div>
-              <div class="input-group">
-                <label for="newDeliveryZoneTime">وقت الوصول (دقيقة، اختياري)</label>
-                <input type="number" id="newDeliveryZoneTime" min="0" placeholder="غير محدد" />
               </div>
             </div>
             <button type="button" class="btn btn-secondary" id="addDeliveryZoneBtn" style="margin-top:8px;">➕ إضافة منطقة</button>
@@ -2313,92 +2308,92 @@
     ];
 
     const DEFAULT_DELIVERY_ZONES = [
-      { id: "zone-baba-ali", name: "شارع بابا علي", fee: 10, timeToCustomer: 4 },
-      { id: "zone-louran-qebly", name: "لوران قبلي", fee: 17, timeToCustomer: 8 },
-      { id: "zone-janaklis", name: "جناكليس", fee: 17, timeToCustomer: 0 },
-      { id: "zone-victoria", name: "فيكتوريا", fee: 20, timeToCustomer: 8 },
-      { id: "zone-syouf-bahary", name: "السيوف بحري", fee: 20, timeToCustomer: 0 },
-      { id: "zone-sidi-beshr-tram", name: "سيدي بشر ترام", fee: 23, timeToCustomer: 8 },
-      { id: "zone-shousha", name: "شوشة", fee: 20, timeToCustomer: 10 },
-      { id: "zone-san-stefano", name: "سان ستيفانو", fee: 23, timeToCustomer: 10 },
-      { id: "zone-louran-bahary", name: "لوران بحري", fee: 17, timeToCustomer: 15 },
-      { id: "zone-zezenia", name: "زيزينيا", fee: 23, timeToCustomer: 15 },
-      { id: "zone-sifr", name: "صفر", fee: 23, timeToCustomer: 20 },
-      { id: "zone-gleem", name: "جليم", fee: 28, timeToCustomer: 20 },
-      { id: "zone-saba-pasha", name: "سابا باشا", fee: 30, timeToCustomer: 20 },
-      { id: "zone-fنون-gamila", name: "فنون جميلة", fee: 28, timeToCustomer: 0 },
-      { id: "zone-fleming", name: "فلمنج", fee: 30, timeToCustomer: 20 },
-      { id: "zone-rushdy", name: "رشدي", fee: 33, timeToCustomer: 20 },
-      { id: "zone-hedaya", name: "الهدايا", fee: 30, timeToCustomer: 25 },
-      { id: "zone-bolkly", name: "بولكلي", fee: 30, timeToCustomer: 25 },
-      { id: "zone-bakous", name: "باكوس", fee: 30, timeToCustomer: 25 },
-      { id: "zone-winget", name: "وينجت", fee: 32, timeToCustomer: 25 },
-      { id: "zone-mostafa-kamel", name: "مصطفى كامل", fee: 35, timeToCustomer: 25 },
-      { id: "zone-stanley", name: "استانلي", fee: 32, timeToCustomer: 25 },
-      { id: "zone-kafr-abdo", name: "كفر عبده", fee: 35, timeToCustomer: 25 },
-      { id: "zone-hagar-nawateya", name: "حجر نواتية", fee: 35, timeToCustomer: 30 },
-      { id: "zone-sidi-gaber", name: "سيدي جابر", fee: 40, timeToCustomer: 30 },
-      { id: "zone-cleopatra", name: "كليوباترا", fee: 45, timeToCustomer: 30 },
-      { id: "zone-smouha", name: "سموحة", fee: 43, timeToCustomer: 35 },
-      { id: "zone-ezbet-saad", name: "عزبة سعد", fee: 45, timeToCustomer: 35 },
-      { id: "zone-sporting", name: "سبورتنج", fee: 43, timeToCustomer: 35 },
-      { id: "zone-ibrahimeya", name: "الإبراهيمية", fee: 45, timeToCustomer: 35 },
-      { id: "zone-camp-cezar", name: "كامب شيزار", fee: 45, timeToCustomer: 40 },
-      { id: "zone-green-plaza", name: "جرين بلازا", fee: 45, timeToCustomer: 40 },
-      { id: "zone-airport", name: "المطار", fee: 50, timeToCustomer: 45 },
-      { id: "zone-hadra", name: "الحضرة", fee: 47, timeToCustomer: 45 },
-      { id: "zone-shatby", name: "الشاطبي", fee: 45, timeToCustomer: 45 },
-      { id: "zone-azareeta", name: "الأزاريطة", fee: 45, timeToCustomer: 45 },
-      { id: "zone-mahatet-raml", name: "محطة الرمل", fee: 50, timeToCustomer: 50 },
-      { id: "zone-mahatet-masr", name: "محطة مصر", fee: 50, timeToCustomer: 50 },
-      { id: "zone-karmouz", name: "كرموز", fee: 57, timeToCustomer: 50 },
-      { id: "zone-mansheya", name: "المنشية", fee: 52, timeToCustomer: 50 },
-      { id: "zone-moharam-bek", name: "محرم بك", fee: 60, timeToCustomer: 55 },
-      { id: "zone-bahary-ras-elteen", name: "بحري رأس التين", fee: 58, timeToCustomer: 55 },
-      { id: "zone-market-ramadan", name: "خدمة ماركت رمضان", fee: 0, timeToCustomer: 0 },
-      { id: "zone-dreala", name: "دريالة", fee: 23, timeToCustomer: 15 },
-      { id: "zone-saah", name: "الساعة", fee: 22, timeToCustomer: 15 },
-      { id: "zone-syouf-shamaa", name: "السيوف شماعة", fee: 27, timeToCustomer: 20 },
-      { id: "zone-abu-suleiman-1", name: "أبو سليمان 1", fee: 25, timeToCustomer: 20 },
-      { id: "zone-sidi-beshr-bahary", name: "سيدي بشر بحري", fee: 29, timeToCustomer: 20 },
-      { id: "zone-falaki", name: "الفلكي", fee: 33, timeToCustomer: 25 },
-      { id: "zone-sidi-beshr-qebly", name: "سيدي بشر قبلي", fee: 35, timeToCustomer: 25 },
-      { id: "zone-miami", name: "ميامي", fee: 35, timeToCustomer: 25 },
-      { id: "zone-masaken-bahareya", name: "مساكن البحرية", fee: 35, timeToCustomer: 30 },
-      { id: "zone-ras-el-soda", name: "الرأس السوداء", fee: 30, timeToCustomer: 30 },
-      { id: "zone-awayed", name: "العوايد", fee: 35, timeToCustomer: 30 },
-      { id: "zone-asafra-bahary", name: "العصافرة بحري", fee: 38, timeToCustomer: 30 },
-      { id: "zone-asafra-qebly", name: "العصافرة قبلي", fee: 40, timeToCustomer: 35 },
-      { id: "zone-askot", name: "أسكوت", fee: 45, timeToCustomer: 35 },
-      { id: "zone-mandara-bahary", name: "المندرة بحري", fee: 40, timeToCustomer: 35 },
-      { id: "zone-montaza", name: "المنتزه", fee: 45, timeToCustomer: 35 },
-      { id: "zone-mandara-qebly", name: "المندرة قبلي", fee: 45, timeToCustomer: 40 },
-      { id: "zone-maamoura-beach", name: "معمورة الشاطئ", fee: 50, timeToCustomer: 45 },
-      { id: "zone-khamousia", name: "الخموسية", fee: 38, timeToCustomer: 0 },
-      { id: "zone-bab-sharqi", name: "باب شرقي", fee: 43, timeToCustomer: 0 },
-      { id: "zone-wabour-el-meyah", name: "وابور المياه", fee: 41, timeToCustomer: 0 },
-      { id: "zone-carrefour-don", name: "كارفور الدون", fee: 55, timeToCustomer: 0 },
-      { id: "zone-kobry-el-namous", name: "كوبري الناموس", fee: 33, timeToCustomer: 0 },
-      { id: "zone-sandouq-el-daam", name: "صندوق الدعم", fee: 33, timeToCustomer: 0 },
-      { id: "zone-maamoura-balad", name: "معمورة البلد", fee: 52, timeToCustomer: 0 },
-      { id: "zone-touson", name: "طوسون", fee: 60, timeToCustomer: 0 },
-      { id: "zone-toraa-2", name: "ش الترعة 2", fee: 25, timeToCustomer: 0 },
-      { id: "zone-ezbet-el-bahr", name: "عزبة البحر", fee: 35, timeToCustomer: 0 },
-      { id: "zone-beitak", name: "عمارة بي تك", fee: 10, timeToCustomer: 0 },
-      { id: "zone-international-road", name: "الطريق الدولي", fee: 40, timeToCustomer: 0 },
-      { id: "zone-eslah", name: "الإصلاح", fee: 52, timeToCustomer: 0 },
-      { id: "zone-abu-qir", name: "أبو قير", fee: 65, timeToCustomer: 0 },
-      { id: "zone-shamy", name: "الشامي", fee: 35, timeToCustomer: 0 },
-      { id: "zone-seraya", name: "السرايا", fee: 20, timeToCustomer: 0 },
-      { id: "zone-louran-tariq-el-geish", name: "لوران ط الجيش", fee: 22, timeToCustomer: 0 },
-      { id: "zone-tharwat", name: "ثروت", fee: 20, timeToCustomer: 0 },
-      { id: "zone-raml-meiry", name: "الرمل الميري", fee: 18, timeToCustomer: 0 },
-      { id: "zone-wizara", name: "الوزارة", fee: 28, timeToCustomer: 0 },
-      { id: "zone-mohamed-mahfouz", name: "محمد محفوظ", fee: 28, timeToCustomer: 0 },
-      { id: "zone-abu-suleiman-2", name: "أبو سليمان 2", fee: 28, timeToCustomer: 0 },
-      { id: "zone-toraa-1", name: "ش الترعة 1", fee: 20, timeToCustomer: 0 },
-      { id: "zone-madaris", name: "ش المدارس", fee: 45, timeToCustomer: 0 },
-      { id: "zone-agamy", name: "العجمي", fee: 40, timeToCustomer: 0 }
+      { id: "zone-baba-ali", name: "شارع بابا علي", fee: 10 },
+      { id: "zone-louran-qebly", name: "لوران قبلي", fee: 17 },
+      { id: "zone-janaklis", name: "جناكليس", fee: 17 },
+      { id: "zone-victoria", name: "فيكتوريا", fee: 20 },
+      { id: "zone-syouf-bahary", name: "السيوف بحري", fee: 20 },
+      { id: "zone-sidi-beshr-tram", name: "سيدي بشر ترام", fee: 23 },
+      { id: "zone-shousha", name: "شوشة", fee: 20 },
+      { id: "zone-san-stefano", name: "سان ستيفانو", fee: 23 },
+      { id: "zone-louran-bahary", name: "لوران بحري", fee: 17 },
+      { id: "zone-zezenia", name: "زيزينيا", fee: 23 },
+      { id: "zone-sifr", name: "صفر", fee: 23 },
+      { id: "zone-gleem", name: "جليم", fee: 28 },
+      { id: "zone-saba-pasha", name: "سابا باشا", fee: 30 },
+      { id: "zone-fنون-gamila", name: "فنون جميلة", fee: 28 },
+      { id: "zone-fleming", name: "فلمنج", fee: 30 },
+      { id: "zone-rushdy", name: "رشدي", fee: 33 },
+      { id: "zone-hedaya", name: "الهدايا", fee: 30 },
+      { id: "zone-bolkly", name: "بولكلي", fee: 30 },
+      { id: "zone-bakous", name: "باكوس", fee: 30 },
+      { id: "zone-winget", name: "وينجت", fee: 32 },
+      { id: "zone-mostafa-kamel", name: "مصطفى كامل", fee: 35 },
+      { id: "zone-stanley", name: "استانلي", fee: 32 },
+      { id: "zone-kafr-abdo", name: "كفر عبده", fee: 35 },
+      { id: "zone-hagar-nawateya", name: "حجر نواتية", fee: 35 },
+      { id: "zone-sidi-gaber", name: "سيدي جابر", fee: 40 },
+      { id: "zone-cleopatra", name: "كليوباترا", fee: 45 },
+      { id: "zone-smouha", name: "سموحة", fee: 43 },
+      { id: "zone-ezbet-saad", name: "عزبة سعد", fee: 45 },
+      { id: "zone-sporting", name: "سبورتنج", fee: 43 },
+      { id: "zone-ibrahimeya", name: "الإبراهيمية", fee: 45 },
+      { id: "zone-camp-cezar", name: "كامب شيزار", fee: 45 },
+      { id: "zone-green-plaza", name: "جرين بلازا", fee: 45 },
+      { id: "zone-airport", name: "المطار", fee: 50 },
+      { id: "zone-hadra", name: "الحضرة", fee: 47 },
+      { id: "zone-shatby", name: "الشاطبي", fee: 45 },
+      { id: "zone-azareeta", name: "الأزاريطة", fee: 45 },
+      { id: "zone-mahatet-raml", name: "محطة الرمل", fee: 50 },
+      { id: "zone-mahatet-masr", name: "محطة مصر", fee: 50 },
+      { id: "zone-karmouz", name: "كرموز", fee: 57 },
+      { id: "zone-mansheya", name: "المنشية", fee: 52 },
+      { id: "zone-moharam-bek", name: "محرم بك", fee: 60 },
+      { id: "zone-bahary-ras-elteen", name: "بحري رأس التين", fee: 58 },
+      { id: "zone-market-ramadan", name: "خدمة ماركت رمضان", fee: 0 },
+      { id: "zone-dreala", name: "دريالة", fee: 23 },
+      { id: "zone-saah", name: "الساعة", fee: 22 },
+      { id: "zone-syouf-shamaa", name: "السيوف شماعة", fee: 27 },
+      { id: "zone-abu-suleiman-1", name: "أبو سليمان 1", fee: 25 },
+      { id: "zone-sidi-beshr-bahary", name: "سيدي بشر بحري", fee: 29 },
+      { id: "zone-falaki", name: "الفلكي", fee: 33 },
+      { id: "zone-sidi-beshr-qebly", name: "سيدي بشر قبلي", fee: 35 },
+      { id: "zone-miami", name: "ميامي", fee: 35 },
+      { id: "zone-masaken-bahareya", name: "مساكن البحرية", fee: 35 },
+      { id: "zone-ras-el-soda", name: "الرأس السوداء", fee: 30 },
+      { id: "zone-awayed", name: "العوايد", fee: 35 },
+      { id: "zone-asafra-bahary", name: "العصافرة بحري", fee: 38 },
+      { id: "zone-asafra-qebly", name: "العصافرة قبلي", fee: 40 },
+      { id: "zone-askot", name: "أسكوت", fee: 45 },
+      { id: "zone-mandara-bahary", name: "المندرة بحري", fee: 40 },
+      { id: "zone-montaza", name: "المنتزه", fee: 45 },
+      { id: "zone-mandara-qebly", name: "المندرة قبلي", fee: 45 },
+      { id: "zone-maamoura-beach", name: "معمورة الشاطئ", fee: 50 },
+      { id: "zone-khamousia", name: "الخموسية", fee: 38 },
+      { id: "zone-bab-sharqi", name: "باب شرقي", fee: 43 },
+      { id: "zone-wabour-el-meyah", name: "وابور المياه", fee: 41 },
+      { id: "zone-carrefour-don", name: "كارفور الدون", fee: 55 },
+      { id: "zone-kobry-el-namous", name: "كوبري الناموس", fee: 33 },
+      { id: "zone-sandouq-el-daam", name: "صندوق الدعم", fee: 33 },
+      { id: "zone-maamoura-balad", name: "معمورة البلد", fee: 52 },
+      { id: "zone-touson", name: "طوسون", fee: 60 },
+      { id: "zone-toraa-2", name: "ش الترعة 2", fee: 25 },
+      { id: "zone-ezbet-el-bahr", name: "عزبة البحر", fee: 35 },
+      { id: "zone-beitak", name: "عمارة بي تك", fee: 10 },
+      { id: "zone-international-road", name: "الطريق الدولي", fee: 40 },
+      { id: "zone-eslah", name: "الإصلاح", fee: 52 },
+      { id: "zone-abu-qir", name: "أبو قير", fee: 65 },
+      { id: "zone-shamy", name: "الشامي", fee: 35 },
+      { id: "zone-seraya", name: "السرايا", fee: 20 },
+      { id: "zone-louran-tariq-el-geish", name: "لوران ط الجيش", fee: 22 },
+      { id: "zone-tharwat", name: "ثروت", fee: 20 },
+      { id: "zone-raml-meiry", name: "الرمل الميري", fee: 18 },
+      { id: "zone-wizara", name: "الوزارة", fee: 28 },
+      { id: "zone-mohamed-mahfouz", name: "محمد محفوظ", fee: 28 },
+      { id: "zone-abu-suleiman-2", name: "أبو سليمان 2", fee: 28 },
+      { id: "zone-toraa-1", name: "ش الترعة 1", fee: 20 },
+      { id: "zone-madaris", name: "ش المدارس", fee: 45 },
+      { id: "zone-agamy", name: "العجمي", fee: 40 }
     ];
 
     const DEFAULT_SETTINGS = {
@@ -2646,13 +2641,10 @@
       const zone = getSelectedDeliveryZone();
       const info = document.getElementById("deliveryZoneInfo");
       if (!zone) {
-        info.textContent = "اختر منطقتك لعرض رسوم التوصيل ووقت الوصول.";
+        info.textContent = "اختر منطقتك لعرض رسوم التوصيل.";
         return;
       }
-      const eta = Number(zone.timeToCustomer) > 0
-        ? `وقت الوصول التقريبي: ${zone.timeToCustomer} دقيقة`
-        : "وقت الوصول غير محدد";
-      info.textContent = `رسوم التوصيل: ${formatMoney(zone.fee)} ج.م — ${eta}`;
+      info.textContent = `رسوم التوصيل: ${formatMoney(zone.fee)} ج.م`;
     }
 
     function normalizeArabicSearch(text) {
@@ -2706,7 +2698,7 @@
       suggestions.innerHTML = matches.map(zone => `
         <button type="button" class="delivery-zone-suggestion" data-zone-id="${escapeHtml(zone.id)}">
           <strong>${escapeHtml(zone.name)}</strong>
-          <small>رسوم التوصيل: ${formatMoney(zone.fee)} ج.م — ${Number(zone.timeToCustomer) > 0 ? `${zone.timeToCustomer} دقيقة` : "الوقت غير محدد"}</small>
+          <small>رسوم التوصيل: ${formatMoney(zone.fee)} ج.م</small>
         </button>
       `).join("");
       suggestions.hidden = false;
@@ -2984,7 +2976,6 @@
         orderType,
         deliveryZoneId: deliveryZone?.id || "",
         deliveryZoneName: deliveryZone?.name || "",
-        deliveryTimeToCustomer: Number(deliveryZone?.timeToCustomer || 0),
         paymentMethod,
         itemsCount: totals.totalQty,
         itemsSummary: cart.map(c => `${c.qty}x ${c.name} (${c.sizeLabel})`).join("، "),
@@ -3007,7 +2998,6 @@
       msg += `• الهاتف: ${phone}\n`;
       if (deliveryZone) {
         msg += `• المنطقة: ${deliveryZone.name}\n`;
-        msg += `• وقت الوصول التقريبي: ${Number(deliveryZone.timeToCustomer) > 0 ? `${deliveryZone.timeToCustomer} دقيقة` : "غير محدد"}\n`;
       }
       if (address) msg += `• العنوان/الطاولة: ${address}\n`;
       if (notes) msg += `• ملاحظات عامة: ${notes}\n`;
@@ -3473,7 +3463,7 @@
     function renderAdminDeliveryZones() {
       const tbody = document.getElementById("deliveryZonesTableBody");
       if (!appState.settings.deliveryZones.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#64748b;">لا توجد مناطق توصيل مضافة</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:#64748b;">لا توجد مناطق توصيل مضافة</td></tr>`;
         renderDeliveryZoneOptions();
         return;
       }
@@ -3482,7 +3472,6 @@
         <tr>
           <td><input class="delivery-zone-name" type="text" value="${escapeHtml(zone.name)}" aria-label="اسم المنطقة" /></td>
           <td><input class="delivery-zone-fee" type="number" min="0" value="${Number(zone.fee) || 0}" aria-label="رسوم التوصيل" /></td>
-          <td><input class="delivery-zone-time" type="number" min="0" value="${Number(zone.timeToCustomer) || 0}" aria-label="وقت الوصول بالدقائق" /></td>
           <td style="white-space:nowrap;">
             <button type="button" class="btn btn-primary" onclick="saveDeliveryZone(${index})">حفظ</button>
             <button type="button" class="btn btn-danger" onclick="deleteDeliveryZone(${index})">حذف</button>
@@ -3497,10 +3486,9 @@
       if (!row) return;
       const name = row.querySelector(".delivery-zone-name").value.trim();
       const fee = Number(row.querySelector(".delivery-zone-fee").value);
-      const timeToCustomer = Number(row.querySelector(".delivery-zone-time").value || 0);
       if (!name || row.querySelector(".delivery-zone-fee").value === "" ||
-          !Number.isFinite(fee) || fee < 0 || !Number.isFinite(timeToCustomer) || timeToCustomer < 0) {
-        showToast("⚠️ أدخل اسم المنطقة ورسومًا ووقتًا صحيحين", true);
+          !Number.isFinite(fee) || fee < 0) {
+        showToast("⚠️ أدخل اسم المنطقة ورسومًا صحيحين", true);
         return;
       }
       if (appState.settings.deliveryZones.some((zone, zoneIndex) =>
@@ -3512,8 +3500,7 @@
       appState.settings.deliveryZones[index] = {
         ...appState.settings.deliveryZones[index],
         name,
-        fee,
-        timeToCustomer
+        fee
       };
       saveState();
       renderAdminDeliveryZones();
@@ -3535,13 +3522,10 @@
     document.getElementById("addDeliveryZoneBtn").addEventListener("click", () => {
       const nameInput = document.getElementById("newDeliveryZoneName");
       const feeInput = document.getElementById("newDeliveryZoneFee");
-      const timeInput = document.getElementById("newDeliveryZoneTime");
       const name = nameInput.value.trim();
       const fee = Number(feeInput.value);
-      const timeToCustomer = Number(timeInput.value || 0);
-      if (!name || feeInput.value === "" || !Number.isFinite(fee) || fee < 0 ||
-          !Number.isFinite(timeToCustomer) || timeToCustomer < 0) {
-        showToast("⚠️ أدخل اسم المنطقة ورسومًا ووقتًا صحيحين", true);
+      if (!name || feeInput.value === "" || !Number.isFinite(fee) || fee < 0) {
+        showToast("⚠️ أدخل اسم المنطقة ورسومًا صحيحين", true);
         return;
       }
       if (appState.settings.deliveryZones.some(zone => zone.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase())) {
@@ -3551,8 +3535,7 @@
       appState.settings.deliveryZones.push({
         id: `zone-${Date.now()}`,
         name,
-        fee,
-        timeToCustomer
+        fee
       });
       saveState();
       renderAdminDeliveryZones();
