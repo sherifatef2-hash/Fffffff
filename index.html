@@ -49,7 +49,7 @@
       color: var(--text-dark);
       min-height: 100vh;
       overflow-x: hidden;
-      padding-bottom: 76px;
+      padding-bottom: 76px; /* Space for mobile sticky bar */
     }
 
     @media (min-width: 992px) {
@@ -143,22 +143,6 @@
       flex-wrap: wrap;
     }
 
-    .brand-sub a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .brand-sub a:hover {
-      text-decoration: underline;
-    }
-
-    .header-phone-links {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      direction: ltr;
-    }
-
     .order-type-group {
       display: flex;
       background: #0f172a;
@@ -192,7 +176,7 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -215,25 +199,6 @@
     .pos-clock .date {
       font-size: 10px;
       color: #94a3b8;
-    }
-
-    .qr-header-btn {
-      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-      color: #0f172a;
-      border: 1px solid #fbbf24;
-      padding: 6px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12.5px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      transition: filter 0.15s;
-    }
-
-    .qr-header-btn:hover {
-      filter: brightness(1.08);
     }
 
     .music-toggle-btn {
@@ -370,9 +335,10 @@
       pointer-events: none;
     }
 
+    /* Green POS Action Tiles */
     .category-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
       gap: 6px;
     }
 
@@ -387,41 +353,20 @@
       background: linear-gradient(180deg, var(--green-light) 0%, var(--green-dark) 100%);
       color: #fff;
       border: 1.5px solid var(--green-border);
-      border-radius: 6px;
-      padding: 6px 7px;
-      font-size: 12px;
+      border-radius: 5px;
+      padding: 8px 5px;
+      font-size: 12.5px;
       font-weight: 800;
-      text-align: right;
+      text-align: center;
       cursor: pointer;
       box-shadow: 0 3px 0 var(--green-border), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s;
-      line-height: 1.2;
-      min-height: 46px;
+      line-height: 1.25;
+      min-height: 44px;
       display: flex;
       align-items: center;
-      gap: 6px;
-      user-select: none;
-    }
-
-    .cat-tile.no-img {
       justify-content: center;
-      text-align: center;
-    }
-
-    .cat-tile-thumb {
-      width: 30px;
-      height: 30px;
-      border-radius: 5px;
-      object-fit: cover;
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      background: #fff;
-      flex-shrink: 0;
-    }
-
-    .cat-tile-label {
-      flex: 1;
-      min-width: 0;
-      word-break: break-word;
+      user-select: none;
     }
 
     .cat-tile:hover {
@@ -492,6 +437,7 @@
       }
     }
 
+    /* Product & Size Tile (POS Card Style) */
     .product-card {
       background: #f5f0ec;
       border: 2px solid var(--card-border);
@@ -720,13 +666,14 @@
       gap: 8px;
     }
 
+    /* POS Receipt Table */
     .receipt-table-wrap {
       background: #fff;
       border: 1.5px solid #94a3b8;
       border-radius: 5px;
       overflow-x: auto;
-      min-height: 140px;
-      max-height: 240px;
+      min-height: 155px;
+      max-height: 280px;
       overflow-y: auto;
     }
 
@@ -825,7 +772,7 @@
     }
 
     .empty-cart-msg {
-      padding: 28px 12px;
+      padding: 32px 12px;
       text-align: center;
       color: #64748b;
       font-weight: 700;
@@ -925,71 +872,9 @@
       background: #f8fafc;
     }
 
-    .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
+    .input-group input:focus, .input-group textarea:focus {
       border-color: var(--green-dark);
       background: #fff;
-    }
-
-    /* Delivery Zone Box inside Cart */
-    .zone-selector-box {
-      background: #f0fdf4;
-      border: 1.5px solid #4ade80;
-      border-radius: 6px;
-      padding: 8px;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .zone-selector-box.show {
-      display: flex;
-    }
-
-    .zone-search-input {
-      flex: 1;
-      min-width: 120px;
-      border: 1.5px solid #86efac;
-      border-radius: 5px;
-      padding: 5px 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      background: #fff;
-      outline: none;
-    }
-
-    .zone-select-dropdown {
-      width: 100%;
-      border: 1.5px solid #16a34a;
-      border-radius: 5px;
-      padding: 7px 8px;
-      font-size: 13px;
-      font-weight: 800;
-      background: #fff;
-      color: #0f172a;
-      cursor: pointer;
-    }
-
-    .zone-fee-banner {
-      background: #14532d;
-      color: #fff;
-      padding: 6px 10px;
-      border-radius: 5px;
-      font-size: 12.5px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .zone-fee-banner .fee-amount {
-      background: #fbbf24;
-      color: #0f172a;
-      padding: 1px 8px;
-      border-radius: 4px;
-      font-weight: 900;
-      font-size: 13px;
-      direction: ltr;
     }
 
     /* Payment Selector */
@@ -1155,7 +1040,7 @@
       }
     }
 
-    /* ================= MODALS ================= */
+    /* ================= MODALS (NOTES, ADMIN LOGIN, ADMIN DASHBOARD) ================= */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -1176,7 +1061,7 @@
       background: #fff;
       border-radius: 10px;
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       max-height: 92vh;
       display: flex;
       flex-direction: column;
@@ -1251,76 +1136,6 @@
     .btn-amber { background: #d97706; color: #fff; }
     .btn-dark { background: #1e293b; color: #fff; }
 
-    /* Social QR Modal Cards */
-    .qr-cards-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 460px) {
-      .qr-cards-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .qr-social-card {
-      background: #f8fafc;
-      border: 2px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      text-align: center;
-    }
-
-    .qr-frame {
-      background: #fff;
-      border: 3px solid #27272a;
-      border-radius: 14px;
-      padding: 10px;
-      width: 170px;
-      height: 170px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .qr-frame svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .scan-me-pill {
-      background: #27272a;
-      color: #fff;
-      border-radius: 999px;
-      padding: 5px 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 900;
-      font-size: 13px;
-      letter-spacing: 0.5px;
-      text-decoration: none;
-    }
-
-    .scan-me-icon {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #fff;
-      color: #27272a;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 13px;
-    }
-
     /* Quick Note Chips */
     .note-chips {
       display: flex;
@@ -1355,13 +1170,13 @@
 
     .admin-tab-btn {
       flex: 1;
-      min-width: 115px;
+      min-width: 120px;
       border: none;
       background: #fff;
       color: #334155;
-      padding: 8px 8px;
+      padding: 8px 10px;
       border-radius: 5px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -1449,26 +1264,6 @@
       color: #1e293b;
     }
 
-    .admin-cat-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #fff;
-      border: 1px solid #94a3b8;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .admin-cat-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid #cbd5e1;
-    }
-
     /* Toast Notification */
     .toast-container {
       position: fixed;
@@ -1525,18 +1320,9 @@
           <span id="storeStatusPill" class="store-status-pill open">مفتوح</span>
         </h1>
         <div class="brand-sub">
-          <span id="headerAddress">لوران - ش محمد دري ناصية كاربت سيتي أمام ش شعراوي</span>
+          <span id="headerAddress">لوران - ش محمد دري أمام ش شعراوي</span>
           <span>•</span>
-          <span>📞 اتصال:</span>
-          <span class="header-phone-links" aria-label="أرقام الاتصال">
-            <a href="tel:035762983">035762983</a>
-            <span>·</span>
-            <a href="tel:035743178">035743178</a>
-            <span>·</span>
-            <a href="tel:01224784232">01224784232</a>
-          </span>
-          <span>•</span>
-          <a href="https://wa.me/201000961452" target="_blank" rel="noopener">واتساب: 01000961452</a>
+          <span>ت: 01000961452</span>
         </div>
       </div>
     </div>
@@ -1552,9 +1338,6 @@
         <div class="time" id="clockTime">--:--:--</div>
         <div class="date" id="clockDate">--/--/----</div>
       </div>
-      <button type="button" class="qr-header-btn" id="openSocialQrBtn" title="مسح كود فيسبوك وإنستجرام">
-        📱 تابعنا QR
-      </button>
       <button type="button" class="music-toggle-btn" id="musicToggleBtn" title="تشغيل أو كتم الموسيقى الهادئة">
         🔇 موسيقى
       </button>
@@ -1664,19 +1447,6 @@
             </div>
           </div>
 
-          <!-- Delivery Zone & Service Fee Selector (Shown in Delivery Mode) -->
-          <div class="zone-selector-box" id="deliveryZoneBox">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-              <label style="font-size:12px;font-weight:900;color:#14532d;">📍 اختر المنطقة لحساب خدمة التوصيل *</label>
-              <input type="text" id="zoneFilterInput" class="zone-search-input" placeholder="🔍 اكتب اسم منطقتك..." />
-            </div>
-            <select id="deliveryZoneSelect" class="zone-select-dropdown"></select>
-            <div class="zone-fee-banner" id="zoneFeeBanner">
-              <span id="zoneFeeBannerText">اختر المنطقة لمعرفة قيمة خدمة التوصيل</span>
-              <span class="fee-amount" id="zoneFeeBannerPrice">0.00 ج.م</span>
-            </div>
-          </div>
-
           <div class="input-group" id="addressGroup">
             <label id="addressLabel">العنوان بالتفصيل (اختياري للتيك أواي)</label>
             <input type="text" id="custAddress" placeholder="المنطقة - الشارع - رقم العقار - الدور والشقة" />
@@ -1724,43 +1494,6 @@
       </div>
     </div>
     <button type="button" class="mobile-open-btn">🧾 عرض الفاتورة وإتمام الطلب</button>
-  </div>
-
-  <!-- ================= MODAL: SOCIAL QR CODES (FACEBOOK & INSTAGRAM) ================= -->
-  <div class="modal-overlay" id="socialQrModal">
-    <div class="modal-card" style="max-width:460px;">
-      <div class="modal-header">
-        <h3>📱 تابع صفحات مطعم بابا علي (SCAN ME)</h3>
-        <button type="button" class="modal-close-btn" onclick="closeModal('socialQrModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:12.5px;font-weight:700;color:#475569;text-align:center;">
-          وجّه كاميرا الموبايل نحو الكود لمتابعة أحدث العروض والمنيو على فيسبوك وإنستجرام
-        </p>
-        <div class="qr-cards-grid">
-          <div class="qr-social-card">
-            <div class="qr-frame" id="fbQrSvgHolder"></div>
-            <a id="fbQrLinkBtn" href="https://www.facebook.com" target="_blank" rel="noopener" class="scan-me-pill">
-              <span class="scan-me-icon">f</span>
-              <span>SCAN ME</span>
-            </a>
-            <span style="font-size:11.5px;font-weight:800;color:#1e293b;">صفحة فيسبوك الرسمية</span>
-          </div>
-
-          <div class="qr-social-card">
-            <div class="qr-frame" id="igQrSvgHolder"></div>
-            <a id="igQrLinkBtn" href="https://www.instagram.com" target="_blank" rel="noopener" class="scan-me-pill">
-              <span class="scan-me-icon">◎</span>
-              <span>SCAN ME</span>
-            </a>
-            <span style="font-size:11.5px;font-weight:800;color:#1e293b;">حساب إنستجرام الرسمي</span>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-dark" onclick="closeModal('socialQrModal')">إغلاق</button>
-      </div>
-    </div>
   </div>
 
   <!-- ================= MODAL: ITEM NOTES & CUSTOMIZATION ================= -->
@@ -1822,13 +1555,12 @@
   <div class="modal-overlay" id="adminDashboardModal">
     <div class="modal-card admin-wide">
       <div class="modal-header">
-        <h3>⚙️ لوحة تحكم المالك — إدارة المنيو والمناطق والمبيعات</h3>
+        <h3>⚙️ لوحة تحكم المالك — إدارة المنيو والمبيعات</h3>
         <button type="button" class="modal-close-btn" onclick="closeModal('adminDashboardModal')">✕</button>
       </div>
       <div class="modal-body">
         <div class="admin-tabs">
           <button type="button" class="admin-tab-btn active" data-tab="tabMenu">🍕 إدارة المنيو والأسعار</button>
-          <button type="button" class="admin-tab-btn" data-tab="tabZones">🛵 مناطق التوصيل</button>
           <button type="button" class="admin-tab-btn" data-tab="tabSettings">🔧 إعدادات المتجر والدفع</button>
           <button type="button" class="admin-tab-btn" data-tab="tabOrders">📊 سجل الطلبات والمبيعات</button>
           <button type="button" class="admin-tab-btn" data-tab="tabBackup">💾 النسخ الاحتياطي</button>
@@ -1837,14 +1569,10 @@
         <!-- TAB 1: MENU & PRICE MANAGER -->
         <div id="tabMenu" class="admin-section active">
           <div class="admin-box">
-            <h4>➕ إضافة قسم جديد وصورة القسم</h4>
+            <h4>➕ إضافة قسم جديد</h4>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input type="text" id="newCategoryName" placeholder="اسم القسم الجديد..." style="flex:1;min-width:160px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:5px;" />
-              <input type="url" id="newCategoryImage" placeholder="رابط صورة القسم (اختياري)..." dir="ltr" style="flex:1.4;min-width:210px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:5px;text-align:left;" />
+              <input type="text" id="newCategoryName" placeholder="اسم القسم الجديد..." style="flex:1;min-width:180px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:5px;" />
               <button type="button" class="btn btn-primary" id="addCategoryBtn">إضافة قسم</button>
-            </div>
-            <div style="font-size:11px;color:#64748b;margin-top:5px;">
-              💡 يمكنك لصق رابط صورة مباشر (مثل ImgBB) لكل قسم، أو الضغط على زر <strong>🖼️ صورة</strong> بجانب أي قسم لتعديل أو إضافة صورته في أي وقت.
             </div>
             <div id="adminCategoryPills" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div>
           </div>
@@ -1919,52 +1647,10 @@
           </div>
         </div>
 
-        <!-- TAB 2: DELIVERY ZONES MANAGER -->
-        <div id="tabZones" class="admin-section">
-          <div class="admin-box">
-            <h4>➕ إضافة / تعديل منطقة توصيل</h4>
-            <input type="hidden" id="editZoneIndex" value="-1" />
-            <div class="form-grid-2">
-              <div class="input-group">
-                <label>اسم المنطقة *</label>
-                <input type="text" id="adminZoneName" placeholder="مثال: لوران بحري" />
-              </div>
-              <div class="input-group">
-                <label>سعر خدمة التوصيل (ج.م) *</label>
-                <input type="number" id="adminZonePrice" min="0" placeholder="17" />
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;margin-top:10px;">
-              <button type="button" class="btn btn-primary" id="saveZoneBtn">حفظ المنطقة</button>
-              <button type="button" class="btn btn-secondary" id="resetZoneFormBtn">إلغاء</button>
-            </div>
-          </div>
-
-          <div class="admin-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-              <h4 style="margin:0;">📍 قائمة المناطق وأسعار الخدمة (<span id="adminZonesCount">0</span> منطقة)</h4>
-              <input type="text" id="adminZoneSearch" placeholder="بحث عن منطقة..." style="padding:5px 8px;border-radius:5px;border:1px solid #94a3b8;font-weight:700;" />
-            </div>
-            <div class="admin-table-wrap" style="max-height:320px;overflow-y:auto;">
-              <table class="admin-table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>اسم المنطقة</th>
-                    <th>خدمة التوصيل (ج.م)</th>
-                    <th>إجراءات</th>
-                  </tr>
-                </thead>
-                <tbody id="adminZonesTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: STORE & PAYMENT SETTINGS -->
+        <!-- TAB 2: STORE & PAYMENT SETTINGS -->
         <div id="tabSettings" class="admin-section">
           <div class="admin-box">
-            <h4>🏪 إعدادات المطعم والواتساب وإنستا باي وروابط QR</h4>
+            <h4>🏪 إعدادات المطعم والواتساب وإنستا باي</h4>
             <div class="form-grid-2">
               <div class="input-group">
                 <label>اسم المطعم</label>
@@ -1983,20 +1669,12 @@
                 <input type="text" id="setInstapay" dir="ltr" style="text-align:right;" />
               </div>
               <div class="input-group">
-                <label>رسوم التوصيل الافتراضية (إذا لم تُختر منطقة)</label>
+                <label>رسوم التوصيل (ج.م)</label>
                 <input type="number" id="setDeliveryFee" min="0" />
               </div>
               <div class="input-group">
                 <label>قيمة الخصم الثابت على الطلب (ج.م)</label>
                 <input type="number" id="setDiscount" min="0" />
-              </div>
-              <div class="input-group">
-                <label>رابط صفحة فيسبوك (QR)</label>
-                <input type="url" id="setFacebookUrl" dir="ltr" style="text-align:left;" placeholder="https://www.facebook.com/..." />
-              </div>
-              <div class="input-group">
-                <label>رابط حساب إنستجرام (QR)</label>
-                <input type="url" id="setInstagramUrl" dir="ltr" style="text-align:left;" placeholder="https://www.instagram.com/..." />
               </div>
               <div class="input-group">
                 <label>حالة استقبال الطلبات</label>
@@ -2016,7 +1694,7 @@
           </div>
         </div>
 
-        <!-- TAB 4: LIVE ORDER LOG & DAILY SALES SUMMARY -->
+        <!-- TAB 3: LIVE ORDER LOG & DAILY SALES SUMMARY -->
         <div id="tabOrders" class="admin-section">
           <div class="kpi-grid">
             <div class="kpi-card">
@@ -2035,30 +1713,11 @@
               <div class="kpi-label">طلبات إنستا باي</div>
               <div class="kpi-value" id="kpiInstaTotal" style="color:#6d28d9;">0 ج.م</div>
             </div>
-            <div class="kpi-card">
-              <div class="kpi-label">قيد التنفيذ</div>
-              <div class="kpi-value" id="kpiActiveOrders" style="color:#d97706;">0</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">تم تسليمها</div>
-              <div class="kpi-value" id="kpiDeliveredOrders" style="color:#16a34a;">0</div>
-            </div>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <h4 style="font-size:14px;font-weight:900;">🧾 سجل الطلبات المرسلة</h4>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <select id="orderStatusFilter" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:7px;font-weight:800;">
-                <option value="الكل">كل الحالات</option>
-                <option value="جديد">جديد</option>
-                <option value="قيد التحضير">قيد التحضير</option>
-                <option value="جاهز للتسليم">جاهز للتسليم</option>
-                <option value="في الطريق">في الطريق</option>
-                <option value="تم التسليم">تم التسليم</option>
-                <option value="ملغي">ملغي</option>
-              </select>
-              <button type="button" class="btn btn-danger" id="resetDailyShiftBtn">🗑️ تصفير الوردية (مسح السجل)</button>
-            </div>
+            <button type="button" class="btn btn-danger" id="resetDailyShiftBtn">🗑️ تصفير الوردية (مسح السجل)</button>
           </div>
 
           <div class="admin-table-wrap" style="max-height:320px;overflow-y:auto;">
@@ -2068,11 +1727,10 @@
                   <th>رقم</th>
                   <th>الوقت</th>
                   <th>العميل</th>
-                  <th>النوع / المنطقة</th>
+                  <th>النوع</th>
                   <th>الدفع</th>
                   <th>الأصناف</th>
                   <th>الصافي</th>
-                  <th>حالة الطلب</th>
                 </tr>
               </thead>
               <tbody id="adminOrdersTableBody"></tbody>
@@ -2080,12 +1738,12 @@
           </div>
         </div>
 
-        <!-- TAB 5: BACKUP & RESTORE -->
+        <!-- TAB 4: BACKUP & RESTORE -->
         <div id="tabBackup" class="admin-section">
           <div class="admin-box">
             <h4>💾 تصدير واستيراد البيانات (JSON)</h4>
             <p style="font-size:12.5px;color:#475569;margin-bottom:10px;">
-              يتم حفظ جميع تعديلات الأسعار والمناطق والأقسام وصورها والإعدادات وسجل الطلبات محلياً في المتصفح (`localStorage`). يمكنك تصدير نسخة احتياطية أو استعادتها في أي وقت.
+              يتم حفظ جميع تعديلات الأسعار والأقسام والإعدادات وسجل الطلبات محلياً في المتصفح (`localStorage`). يمكنك تصدير نسخة احتياطية أو استعادتها في أي وقت.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <button type="button" class="btn btn-primary" id="exportJsonBtn">⬇️ تصدير نسخة احتياطية (JSON)</button>
@@ -2093,7 +1751,7 @@
                 ⬆️ استيراد ملف (JSON)
                 <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
               </label>
-              <button type="button" class="btn btn-danger" id="restoreDefaultMenuBtn">♻️ استعادة المنيو والمناطق الافتراضية</button>
+              <button type="button" class="btn btn-danger" id="restoreDefaultMenuBtn">♻️ استعادة المنيو الافتراضي</button>
             </div>
           </div>
         </div>
@@ -2109,124 +1767,32 @@
   <script>
     // =========================================================================
     // إعداد رقم الواتساب الأساسي (صيغة دولية بدون +)
+    // يمكنك لصق أرقامك هنا مباشرة أو تعديلها من لوحة التحكم -> إعدادات المتجر
+    // الرقم الظاهر في المنيو المرفق هو 01000961452 (بصيغة دولية: 201000961452)
     // =========================================================================
-    let WHATSAPP_NUMBER = "201000961452";
+    let WHATSAPP_NUMBER = "201000961452"; // مثال placeholder: "201000XXXXXXX"
 
-    const STORAGE_KEY = "baba_ali_pos_v3";
-    const ORDER_STATUSES = ["جديد", "قيد التحضير", "جاهز للتسليم", "في الطريق", "تم التسليم", "ملغي"];
-
-    // =========================================================================
-    // قائمة مناطق التوصيل وأسعار الخدمة المطابقة للجدول المرفق
-    // =========================================================================
-    const DEFAULT_DELIVERY_ZONES = [
-      { name: "شارع بابا علي", price: 10 },
-      { name: "لوران قبلي", price: 17 },
-      { name: "جناكليس", price: 17 },
-      { name: "فيكتوريا", price: 20 },
-      { name: "السيوف ترام", price: 20 },
-      { name: "سيدي بشر ترام", price: 23 },
-      { name: "غبريال", price: 22 },
-      { name: "شدس", price: 20 },
-      { name: "سان ستيفانو", price: 23 },
-      { name: "لوران بحري", price: 17 },
-      { name: "زيزينيا", price: 23 },
-      { name: "صفر", price: 23 },
-      { name: "جليم", price: 28 },
-      { name: "سابا باشا", price: 30 },
-      { name: "فنون جميلة", price: 28 },
-      { name: "فلمنج", price: 30 },
-      { name: "رشدي", price: 33 },
-      { name: "الهدايا", price: 30 },
-      { name: "بولكلي", price: 30 },
-      { name: "باكوس", price: 30 },
-      { name: "وينجت", price: 32 },
-      { name: "مصطفى كامل", price: 35 },
-      { name: "ستانلي", price: 32 },
-      { name: "كفر عبده", price: 35 },
-      { name: "حجر النواتية", price: 35 },
-      { name: "سيدي جابر", price: 40 },
-      { name: "كليوباترا", price: 45 },
-      { name: "سموحة", price: 43 },
-      { name: "عزبة سعد", price: 45 },
-      { name: "سبورتنج", price: 43 },
-      { name: "الإبراهيمية", price: 45 },
-      { name: "كامب شيزار", price: 45 },
-      { name: "جرين بلازا", price: 45 },
-      { name: "المطار", price: 50 },
-      { name: "الحضرة", price: 47 },
-      { name: "الشاطبي", price: 45 },
-      { name: "الأزاريطة", price: 45 },
-      { name: "محطة الرمل", price: 50 },
-      { name: "محطة مصر", price: 50 },
-      { name: "كرموز", price: 57 },
-      { name: "المنشية", price: 52 },
-      { name: "محرم بك", price: 60 },
-      { name: "بحري رأس التين", price: 58 },
-      { name: "خدمة ماركت رمضان", price: 0 },
-      { name: "دربالة", price: 23 },
-      { name: "الساعة", price: 22 },
-      { name: "السيوف شماعة", price: 27 },
-      { name: "أبو سليمان 1", price: 25 },
-      { name: "سيدي بشر بحري", price: 29 },
-      { name: "الفلكي", price: 33 },
-      { name: "سيدي بشر قبلي", price: 35 },
-      { name: "ميامي", price: 35 },
-      { name: "مساكن البحرية", price: 35 },
-      { name: "الرأس السوداء", price: 30 },
-      { name: "العوايد", price: 35 },
-      { name: "العصافرة بحري", price: 38 },
-      { name: "العصافرة قبلي", price: 40 },
-      { name: "اسكوت", price: 45 },
-      { name: "المندرة بحري", price: 40 },
-      { name: "المنتزه", price: 45 },
-      { name: "المندرة قبلي", price: 45 },
-      { name: "معمورة الشاطئ", price: 50 },
-      { name: "الخصومية", price: 38 },
-      { name: "باب شرقي", price: 43 },
-      { name: "وابور المياه", price: 41 },
-      { name: "كارفور الدون", price: 55 },
-      { name: "كوبري الناموس", price: 33 },
-      { name: "صندوق الدعم", price: 33 },
-      { name: "معمورة البلد", price: 52 },
-      { name: "طوسن", price: 60 },
-      { name: "ش الترعة 2", price: 25 },
-      { name: "عزبة البحر", price: 35 },
-      { name: "عمارة بي تك", price: 10 },
-      { name: "الطريق الدولي", price: 40 },
-      { name: "الإصلاح", price: 52 },
-      { name: "أبو قير", price: 65 },
-      { name: "التأسي", price: 35 },
-      { name: "السرايا", price: 20 },
-      { name: "لوران ط الجيش", price: 22 },
-      { name: "ثروت", price: 20 },
-      { name: "الرمل الميري", price: 18 },
-      { name: "الوزارة", price: 28 },
-      { name: "محمد محفوظ", price: 28 },
-      { name: "أبو سليمان 2", price: 28 },
-      { name: "ش الترعة 1", price: 20 },
-      { name: "ش المدارس 45", price: 35 },
-      { name: "العمروة", price: 40 }
-    ];
+    const STORAGE_KEY = "baba_ali_pos_v1";
 
     // =========================================================================
-    // البيانات الافتراضية الكاملة للأقسام (مع دعم رابط الصورة لكل قسم) والأصناف
+    // البيانات الافتراضية الكاملة المستخرجة بدقة من المنيو وشاشة الكاشير
     // =========================================================================
     const DEFAULT_CATEGORIES = [
-      { id: "cat_fetir_savory", name: "فطير حادق", imageUrl: "" },
-      { id: "cat_pizza", name: "البيتزا", imageUrl: "" },
-      { id: "cat_pasta", name: "مكرونات", imageUrl: "" },
-      { id: "cat_fetir_sweet", name: "فطير حلو", imageUrl: "" },
-      { id: "cat_fetir_wich", name: "فطير ويتش", imageUrl: "" },
-      { id: "cat_mshaltet", name: "فطير مشلتت", imageUrl: "" },
-      { id: "cat_crepe_savory", name: "كريب حادق", imageUrl: "" },
-      { id: "cat_crepe_sweet", name: "كريب حلو", imageUrl: "" },
-      { id: "cat_sandwiches", name: "سندوتشات", imageUrl: "" },
-      { id: "cat_broast_meals", name: "وجبات البروست", imageUrl: "" },
-      { id: "cat_broast_sand", name: "سندوتشات البروست", imageUrl: "" },
-      { id: "cat_appetizers", name: "مقبلات وسلطات", imageUrl: "" },
-      { id: "cat_add_pizza", name: "إضافات فطير وبيتزا", imageUrl: "" },
-      { id: "cat_add_other", name: "إضافات كريب وبروست", imageUrl: "" },
-      { id: "cat_drinks", name: "المشروبات", imageUrl: "https://i.ibb.co/7dbwJzL5/IMG-6044.jpg" }
+      { id: "cat_fetir_savory", name: "فطير حادق" },
+      { id: "cat_pizza", name: "البيتزا" },
+      { id: "cat_pasta", name: "مكرونات" },
+      { id: "cat_fetir_sweet", name: "فطير حلو" },
+      { id: "cat_fetir_wich", name: "فطير ويتش" },
+      { id: "cat_mshaltet", name: "فطير مشلتت" },
+      { id: "cat_crepe_savory", name: "كريب حادق" },
+      { id: "cat_crepe_sweet", name: "كريب حلو" },
+      { id: "cat_sandwiches", name: "سندوتشات" },
+      { id: "cat_broast_meals", name: "وجبات البروست" },
+      { id: "cat_broast_sand", name: "سندوتشات البروست" },
+      { id: "cat_appetizers", name: "مقبلات وسلطات" },
+      { id: "cat_add_pizza", name: "إضافات فطير وبيتزا" },
+      { id: "cat_add_other", name: "إضافات كريب وبروست" },
+      { id: "cat_drinks", name: "المشروبات" }
     ];
 
     const DEFAULT_ITEMS = [
@@ -2421,8 +1987,6 @@
       instapayNumber: "01151451784",
       deliveryFee: 25,
       discount: 0,
-      facebookUrl: "https://www.facebook.com",
-      instagramUrl: "https://www.instagram.com",
       isOpen: true,
       adminPin: "1234"
     };
@@ -2435,36 +1999,19 @@
     let searchQuery = "";
     let orderType = "تيك أواي";
     let paymentMethod = "كاش عند الاستلام";
-    let selectedZoneIndex = -1;
-    let cart = [];
-    let noteModalContext = null;
+    let cart = []; // { uid, itemId, name, sizeLabel, price, qty, note }
+    let noteModalContext = null; // { mode: 'new'|'edit', itemId, cartIndex }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const cats = Array.isArray(parsed.categories) && parsed.categories.length
-            ? parsed.categories.map(c => {
-                const defaultCategory = DEFAULT_CATEGORIES.find(d => d.id === c.id);
-                const migratedDrinkImage = c.id === "cat_drinks"
-                  && (!c.imageUrl || c.imageUrl.includes("IMG-6036") || c.imageUrl.includes("IMG-6044"))
-                  ? defaultCategory?.imageUrl || ""
-                  : c.imageUrl || defaultCategory?.imageUrl || "";
-                return { ...c, imageUrl: migratedDrinkImage };
-              })
-            : structuredClone(DEFAULT_CATEGORIES);
           return {
-            categories: cats,
+            categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : structuredClone(DEFAULT_CATEGORIES),
             items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : structuredClone(DEFAULT_ITEMS),
-            zones: Array.isArray(parsed.zones) && parsed.zones.length ? parsed.zones : structuredClone(DEFAULT_DELIVERY_ZONES),
             settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-            orders: Array.isArray(parsed.orders)
-              ? parsed.orders.map(o => ({
-                  ...o,
-                  status: ORDER_STATUSES.includes(o.status) ? o.status : "جديد"
-                }))
-              : []
+            orders: Array.isArray(parsed.orders) ? parsed.orders : []
           };
         }
       } catch (e) {
@@ -2473,7 +2020,6 @@
       return {
         categories: structuredClone(DEFAULT_CATEGORIES),
         items: structuredClone(DEFAULT_ITEMS),
-        zones: structuredClone(DEFAULT_DELIVERY_ZONES),
         settings: { ...DEFAULT_SETTINGS },
         orders: []
       };
@@ -2494,11 +2040,6 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
-    }
-
-    function isSafeImageUrl(url) {
-      const trimmed = String(url || "").trim();
-      return /^(https?:\/\/|data:image\/)/i.test(trimmed);
     }
 
     function formatMoney(num) {
@@ -2522,9 +2063,6 @@
       document.getElementById("headerBrandName").textContent = s.storeName;
       document.getElementById("headerAddress").textContent = s.storeAddress;
       document.getElementById("displayInstapayNum").textContent = s.instapayNumber;
-      document.getElementById("fbQrLinkBtn").href = s.facebookUrl || "https://www.facebook.com";
-      document.getElementById("igQrLinkBtn").href = s.instagramUrl || "https://www.instagram.com";
-      renderSocialQrs();
 
       const pill = document.getElementById("storeStatusPill");
       if (s.isOpen) {
@@ -2537,22 +2075,13 @@
     }
 
     // =========================================================================
-    // عرض الأقسام الخضراء (مع صورة القسم إن وجدت) والمنتجات
+    // عرض الأقسام الخضراء والمنتجات
     // =========================================================================
     function renderCategories() {
       const grid = document.getElementById("categoryGrid");
       grid.innerHTML = appState.categories.map(cat => {
         const isActive = !searchQuery && cat.id === activeCategoryId;
-        const hasImg = isSafeImageUrl(cat.imageUrl);
-        const imgHtml = hasImg
-          ? `<img src="${escapeHtml(cat.imageUrl.trim())}" alt="${escapeHtml(cat.name)}" class="cat-tile-thumb" onerror="this.style.display='none';this.parentElement.classList.add('no-img');" />`
-          : "";
-        return `
-          <button type="button" class="cat-tile ${isActive ? "active" : ""} ${!hasImg ? "no-img" : ""}" data-cat-id="${escapeHtml(cat.id)}">
-            ${imgHtml}
-            <span class="cat-tile-label">${escapeHtml(cat.name)}</span>
-          </button>
-        `;
+        return `<button type="button" class="cat-tile ${isActive ? "active" : ""}" data-cat-id="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</button>`;
       }).join("");
 
       grid.querySelectorAll(".cat-tile").forEach(btn => {
@@ -2618,63 +2147,6 @@
     }
 
     // =========================================================================
-    // إدارة قائمة المناطق وخدمة التوصيل داخل السلة
-    // =========================================================================
-    function renderDeliveryZonesSelect(filterText = "") {
-      const sel = document.getElementById("deliveryZoneSelect");
-      const q = filterText.trim().toLowerCase();
-
-      const indexedZones = appState.zones.map((z, idx) => ({ ...z, idx }));
-      const matching = q
-        ? indexedZones.filter(z => z.name.toLowerCase().includes(q))
-        : indexedZones;
-
-      let optionsHtml = `<option value="-1">-- اختر منطقتك لحساب خدمة التوصيل --</option>`;
-      optionsHtml += matching.map(z => {
-        const selectedAttr = z.idx === selectedZoneIndex ? "selected" : "";
-        return `<option value="${z.idx}" ${selectedAttr}>${escapeHtml(z.name)} — خدمة التوصيل: ${formatMoney(z.price)} ج.م</option>`;
-      }).join("");
-
-      sel.innerHTML = optionsHtml;
-
-      if (q && matching.length === 1) {
-        selectedZoneIndex = matching[0].idx;
-        sel.value = String(selectedZoneIndex);
-      }
-
-      updateZoneBannerUI();
-    }
-
-    function updateZoneBannerUI() {
-      const bannerText = document.getElementById("zoneFeeBannerText");
-      const bannerPrice = document.getElementById("zoneFeeBannerPrice");
-
-      if (selectedZoneIndex >= 0 && appState.zones[selectedZoneIndex]) {
-        const z = appState.zones[selectedZoneIndex];
-        bannerText.textContent = `خدمة توصيل منطقة (${z.name}):`;
-        bannerPrice.textContent = `${formatMoney(z.price)} ج.م`;
-      } else {
-        bannerText.textContent = "اختر المنطقة من القائمة أعلاه لإظهار قيمة الخدمة";
-        bannerPrice.textContent = "0.00 ج.م";
-      }
-    }
-
-    document.getElementById("zoneFilterInput").addEventListener("input", e => {
-      renderDeliveryZonesSelect(e.target.value);
-      renderReceipt();
-    });
-
-    document.getElementById("deliveryZoneSelect").addEventListener("change", e => {
-      selectedZoneIndex = Number(e.target.value);
-      updateZoneBannerUI();
-      renderReceipt();
-      if (selectedZoneIndex >= 0 && appState.zones[selectedZoneIndex]) {
-        const z = appState.zones[selectedZoneIndex];
-        showToast(`🛵 خدمة توصيل ${z.name}: ${formatMoney(z.price)} ج.م`);
-      }
-    });
-
-    // =========================================================================
     // إدارة سلة الطلبات والفاتورة
     // =========================================================================
     function addToCart(itemId, sizeIndex, customNote = "") {
@@ -2719,18 +2191,10 @@
       renderReceipt();
     }
 
-    function getActiveDeliveryFee() {
-      if (orderType !== "دليفري") return 0;
-      if (selectedZoneIndex >= 0 && appState.zones[selectedZoneIndex]) {
-        return Number(appState.zones[selectedZoneIndex].price || 0);
-      }
-      return 0;
-    }
-
     function calculateTotals() {
       const subtotal = cart.reduce((sum, row) => sum + row.price * row.qty, 0);
       const totalQty = cart.reduce((sum, row) => sum + row.qty, 0);
-      const delivery = (orderType === "دليفري" && cart.length > 0) ? getActiveDeliveryFee() : 0;
+      const delivery = (orderType === "دليفري" && cart.length > 0) ? Number(appState.settings.deliveryFee || 0) : 0;
       const discount = cart.length > 0 ? Math.min(subtotal, Number(appState.settings.discount || 0)) : 0;
       const net = Math.max(0, subtotal + delivery - discount);
       return { subtotal, totalQty, delivery, discount, net };
@@ -2773,6 +2237,7 @@
       document.getElementById("summaryQty").textContent = totals.totalQty;
       document.getElementById("summaryNet").textContent = `${formatMoney(totals.net)} ج.م`;
 
+      // Update mobile bar
       document.getElementById("mobileCartCount").textContent = totals.totalQty;
       document.getElementById("mobileCartTotal").textContent = `${formatMoney(totals.net)} ج.م`;
     }
@@ -2841,20 +2306,15 @@
         orderType = btn.dataset.type;
         document.getElementById("receiptOrderTypeBadge").textContent = orderType;
 
-        const zoneBox = document.getElementById("deliveryZoneBox");
         const addrLabel = document.getElementById("addressLabel");
         const addrInput = document.getElementById("custAddress");
-
         if (orderType === "دليفري") {
-          zoneBox.classList.add("show");
-          addrLabel.textContent = "عنوان التوصيل بالتفصيل (الشارع / العقار / الشقة) *";
-          addrInput.placeholder = "اسم الشارع - رقم العقار - الدور والشقة - علامة مميزة";
+          addrLabel.textContent = "عنوان التوصيل بالتفصيل *";
+          addrInput.placeholder = "المنطقة - الشارع - رقم العقار - الدور والشقة";
         } else if (orderType === "صالة") {
-          zoneBox.classList.remove("show");
           addrLabel.textContent = "رقم الطاولة (اختياري)";
           addrInput.placeholder = "مثال: طاولة رقم 4";
         } else {
-          zoneBox.classList.remove("show");
           addrLabel.textContent = "العنوان / وقت الاستلام (اختياري للتيك أواي)";
           addrInput.placeholder = "مثال: الاستلام خلال 20 دقيقة";
         }
@@ -2915,7 +2375,6 @@
       const phone = document.getElementById("custPhone").value.trim();
       const address = document.getElementById("custAddress").value.trim();
       const notes = document.getElementById("custNotes").value.trim();
-      const selectedZone = (orderType === "دليفري" && selectedZoneIndex >= 0) ? appState.zones[selectedZoneIndex] : null;
 
       if (!name) {
         showToast("⚠️ يرجى إدخال اسم العميل", true);
@@ -2925,11 +2384,6 @@
       if (!phone || phone.length < 8) {
         showToast("⚠️ يرجى إدخال رقم هاتف صحيح", true);
         document.getElementById("custPhone").focus();
-        return;
-      }
-      if (orderType === "دليفري" && !selectedZone) {
-        showToast("⚠️ يرجى اختيار منطقة التوصيل لحساب قيمة الخدمة", true);
-        document.getElementById("deliveryZoneSelect").focus();
         return;
       }
       if (orderType === "دليفري" && !address) {
@@ -2942,14 +2396,13 @@
       const orderNum = "BA-" + String(Date.now()).slice(-5);
       const nowStr = new Date().toLocaleString("ar-EG");
 
+      // تسجيل الطلب في سجل المبيعات اليومي
       const orderRecord = {
         id: orderNum,
         timestamp: new Date().toISOString(),
         timeStr: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
-        status: "جديد",
         customerName: name,
         customerPhone: phone,
-        zoneName: selectedZone ? selectedZone.name : "",
         address,
         orderType,
         paymentMethod,
@@ -2963,6 +2416,7 @@
       appState.orders.unshift(orderRecord);
       saveState();
 
+      // بناء رسالة الواتساب المنسقة
       let msg = `*🧾 طلب جديد - ${appState.settings.storeName}*\n`;
       msg += `*رقم الطلب:* ${orderNum}\n`;
       msg += `*التوقيت:* ${nowStr}\n`;
@@ -2971,9 +2425,6 @@
       msg += `*👤 بيانات العميل:*\n`;
       msg += `• الاسم: ${name}\n`;
       msg += `• الهاتف: ${phone}\n`;
-      if (selectedZone) {
-        msg += `• المنطقة: ${selectedZone.name} (خدمة التوصيل: ${formatMoney(selectedZone.price)} ج.م)\n`;
-      }
       if (address) msg += `• العنوان/الطاولة: ${address}\n`;
       if (notes) msg += `• ملاحظات عامة: ${notes}\n`;
       msg += `------------------------------\n`;
@@ -2986,9 +2437,7 @@
 
       msg += `------------------------------\n`;
       msg += `• الإجمالي: ${formatMoney(totals.subtotal)} ج.م\n`;
-      if (orderType === "دليفري") {
-        msg += `• خدمة التوصيل (${selectedZone ? selectedZone.name : ""}): ${formatMoney(totals.delivery)} ج.م\n`;
-      }
+      if (totals.delivery > 0) msg += `• خدمة التوصيل: ${formatMoney(totals.delivery)} ج.م\n`;
       if (totals.discount > 0) msg += `• الخصم: ${formatMoney(totals.discount)} ج.م\n`;
       msg += `*💰 الصافي المطلوب: ${formatMoney(totals.net)} ج.م*\n`;
       msg += `------------------------------\n`;
@@ -3026,7 +2475,7 @@
     });
 
     // =========================================================================
-    // النوافذ المنبثقة (Modals) وأكواد QR ولوحة التحكم
+    // النوافذ المنبثقة (Modals) ولوحة التحكم
     // =========================================================================
     function openModal(id) {
       document.getElementById(id).classList.add("open");
@@ -3035,169 +2484,6 @@
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
     }
-
-    function buildQrSvg(text) {
-      const bytes = Array.from(new TextEncoder().encode(text));
-      const versions = [
-        { size: 21, dataCodewords: 19, eccCodewords: 7, alignment: [] },
-        { size: 25, dataCodewords: 34, eccCodewords: 10, alignment: [18] },
-        { size: 29, dataCodewords: 55, eccCodewords: 15, alignment: [22] },
-        { size: 33, dataCodewords: 80, eccCodewords: 20, alignment: [26] },
-        { size: 37, dataCodewords: 108, eccCodewords: 26, alignment: [30] }
-      ];
-      const versionIndex = versions.findIndex(version => bytes.length <= version.dataCodewords - 2);
-      if (versionIndex < 0) throw new RangeError("URL is too long for the QR code.");
-
-      const version = versions[versionIndex];
-      const bits = [];
-      const appendBits = (value, length) => {
-        for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1);
-      };
-      appendBits(4, 4);
-      appendBits(bytes.length, 8);
-      bytes.forEach(byte => appendBits(byte, 8));
-
-      const capacity = version.dataCodewords * 8;
-      for (let i = 0; i < Math.min(4, capacity - bits.length); i++) bits.push(0);
-      while (bits.length % 8) bits.push(0);
-
-      const data = [];
-      for (let i = 0; i < bits.length; i += 8) {
-        data.push(bits.slice(i, i + 8).reduce((value, bit) => (value << 1) | bit, 0));
-      }
-      for (let pad = 0; data.length < version.dataCodewords; pad++) {
-        data.push(pad % 2 === 0 ? 0xec : 0x11);
-      }
-
-      const multiply = (a, b) => {
-        let product = 0;
-        while (b) {
-          if (b & 1) product ^= a;
-          a <<= 1;
-          if (a & 0x100) a ^= 0x11d;
-          b >>>= 1;
-        }
-        return product;
-      };
-      let generator = [1];
-      let root = 1;
-      for (let i = 0; i < version.eccCodewords; i++) {
-        const next = new Array(generator.length + 1).fill(0);
-        generator.forEach((coefficient, index) => {
-          next[index] ^= coefficient;
-          next[index + 1] ^= multiply(coefficient, root);
-        });
-        generator = next;
-        root = multiply(root, 2);
-      }
-      const remainder = data.concat(new Array(version.eccCodewords).fill(0));
-      for (let i = 0; i < data.length; i++) {
-        const factor = remainder[i];
-        if (factor) generator.forEach((coefficient, index) => {
-          remainder[i + index] ^= multiply(coefficient, factor);
-        });
-      }
-      const codewordBits = data.concat(remainder.slice(data.length))
-        .flatMap(byte => Array.from({ length: 8 }, (_, bit) => (byte >>> (7 - bit)) & 1));
-
-      const size = version.size;
-      const matrix = Array.from({ length: size }, () => new Array(size).fill(false));
-      const reserved = Array.from({ length: size }, () => new Array(size).fill(false));
-      const setFunctionModule = (x, y, dark) => {
-        if (x >= 0 && x < size && y >= 0 && y < size) {
-          matrix[y][x] = dark;
-          reserved[y][x] = true;
-        }
-      };
-      const drawFinder = (centerX, centerY) => {
-        for (let dy = -1; dy <= 7; dy++) {
-          for (let dx = -1; dx <= 7; dx++) {
-            const distance = Math.max(Math.abs(dx - 3), Math.abs(dy - 3));
-            setFunctionModule(centerX + dx - 3, centerY + dy - 3, distance !== 2 && distance !== 4);
-          }
-        }
-      };
-      drawFinder(3, 3);
-      drawFinder(size - 4, 3);
-      drawFinder(3, size - 4);
-
-      version.alignment.forEach(center => {
-        for (let dy = -2; dy <= 2; dy++) {
-          for (let dx = -2; dx <= 2; dx++) {
-            setFunctionModule(center + dx, center + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
-          }
-        }
-      });
-
-      for (let i = 8; i < size - 8; i++) {
-        setFunctionModule(i, 6, i % 2 === 0);
-        setFunctionModule(6, i, i % 2 === 0);
-      }
-
-      const formatData = 1 << 3;
-      let formatRemainder = formatData;
-      for (let i = 0; i < 10; i++) {
-        formatRemainder = (formatRemainder << 1) ^ ((formatRemainder >>> 9) * 0x537);
-      }
-      const formatBits = ((formatData << 10) | formatRemainder) ^ 0x5412;
-      const formatCoordinates = [];
-      for (let i = 0; i <= 5; i++) formatCoordinates.push([8, i]);
-      formatCoordinates.push([8, 7], [8, 8], [7, 8]);
-      for (let i = 9; i < 15; i++) formatCoordinates.push([14 - i, 8]);
-      for (let i = 0; i < 8; i++) formatCoordinates.push([size - 1 - i, 8]);
-      for (let i = 8; i < 15; i++) formatCoordinates.push([8, size - 15 + i]);
-      formatCoordinates.forEach(([x, y]) => { reserved[y][x] = true; });
-      setFunctionModule(8, size - 8, true);
-
-      let bitIndex = 0;
-      let upward = true;
-      for (let right = size - 1; right >= 1; right -= 2) {
-        if (right === 6) right = 5;
-        for (let offset = 0; offset < size; offset++) {
-          const y = upward ? size - 1 - offset : offset;
-          for (let column = 0; column < 2; column++) {
-            const x = right - column;
-            if (reserved[y][x]) continue;
-            const bit = codewordBits[bitIndex++] || 0;
-            matrix[y][x] = Boolean(bit ^ ((x + y) % 2 === 0 ? 1 : 0));
-          }
-        }
-        upward = !upward;
-      }
-
-      formatCoordinates.forEach(([x, y], i) => {
-        matrix[y][x] = ((formatBits >>> i) & 1) !== 0;
-      });
-
-      const darkModules = [];
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          if (matrix[y][x]) darkModules.push(`M${x} ${y}h1v1h-1z`);
-        }
-      }
-      return `<svg viewBox="-4 -4 ${size + 8} ${size + 8}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect x="-4" y="-4" width="${size + 8}" height="${size + 8}" fill="#fff"/><path d="${darkModules.join("")}" fill="#27272a"/></svg>`;
-    }
-
-    function renderSocialQrs() {
-      [
-        ["fbQrSvgHolder", "fbQrLinkBtn"],
-        ["igQrSvgHolder", "igQrLinkBtn"]
-      ].forEach(([holderId, linkId]) => {
-        const holder = document.getElementById(holderId);
-        try {
-          holder.innerHTML = buildQrSvg(document.getElementById(linkId).href);
-        } catch (error) {
-          console.error("Failed to generate social QR code:", error);
-          holder.textContent = error instanceof RangeError
-            ? "الرابط طويل جدًا لإنشاء رمز QR."
-            : "تعذر إنشاء رمز QR.";
-        }
-      });
-    }
-
-    document.getElementById("openSocialQrBtn").addEventListener("click", () => {
-      openModal("socialQrModal");
-    });
 
     document.getElementById("openAdminLoginBtn").addEventListener("click", () => {
       document.getElementById("adminPinInput").value = "";
@@ -3234,7 +2520,6 @@
     function populateAdminDashboard() {
       renderAdminCategories();
       renderAdminItemsTable();
-      renderAdminZonesTable();
       loadAdminSettingsForm();
       renderAdminOrders();
     }
@@ -3244,19 +2529,13 @@
       const itemCatSel = document.getElementById("adminItemCategory");
       const filterCatSel = document.getElementById("adminFilterCategory");
 
-      pills.innerHTML = appState.categories.map(c => {
-        const hasImg = isSafeImageUrl(c.imageUrl);
-        const thumb = hasImg ? `<img src="${escapeHtml(c.imageUrl.trim())}" alt="" class="admin-cat-thumb" onerror="this.style.display='none'" />` : "";
-        return `
-          <span class="admin-cat-chip">
-            ${thumb}
-            <span>${escapeHtml(c.name)}</span>
-            <button type="button" onclick="editCategoryImagePrompt('${escapeHtml(c.id)}')" style="border:none;background:#e2e8f0;border-radius:4px;padding:1px 6px;cursor:pointer;font-size:11px;font-weight:800;" title="تعديل صورة القسم">🖼️ صورة</button>
-            <button type="button" onclick="editCategoryPrompt('${escapeHtml(c.id)}')" style="border:none;background:none;cursor:pointer;" title="تعديل الاسم">✏️</button>
-            <button type="button" onclick="deleteCategory('${escapeHtml(c.id)}')" style="border:none;background:none;cursor:pointer;color:#dc2626;" title="حذف">🗑️</button>
-          </span>
-        `;
-      }).join("");
+      pills.innerHTML = appState.categories.map(c => `
+        <span style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #94a3b8;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700;">
+          ${escapeHtml(c.name)}
+          <button type="button" onclick="editCategoryPrompt('${escapeHtml(c.id)}')" style="border:none;background:none;cursor:pointer;" title="تعديل">✏️</button>
+          <button type="button" onclick="deleteCategory('${escapeHtml(c.id)}')" style="border:none;background:none;cursor:pointer;color:#dc2626;" title="حذف">🗑️</button>
+        </span>
+      `).join("");
 
       const opts = appState.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
       itemCatSel.innerHTML = opts;
@@ -3265,28 +2544,14 @@
 
     document.getElementById("addCategoryBtn").addEventListener("click", () => {
       const name = document.getElementById("newCategoryName").value.trim();
-      const imageUrl = document.getElementById("newCategoryImage").value.trim();
       if (!name) return showToast("⚠️ اكتب اسم القسم", true);
-      appState.categories.push({ id: "cat_" + Date.now(), name, imageUrl });
+      appState.categories.push({ id: "cat_" + Date.now(), name });
       document.getElementById("newCategoryName").value = "";
-      document.getElementById("newCategoryImage").value = "";
       saveState();
       renderCategories();
       renderAdminCategories();
-      showToast("✅ تم إضافة القسم وصورته");
+      showToast("✅ تم إضافة القسم");
     });
-
-    function editCategoryImagePrompt(catId) {
-      const cat = appState.categories.find(c => c.id === catId);
-      if (!cat) return;
-      const newUrl = prompt(`أدخل رابط صورة القسم (${cat.name}) أو اتركه فارغاً لإزالة الصورة:`, cat.imageUrl || "");
-      if (newUrl === null) return;
-      cat.imageUrl = newUrl.trim();
-      saveState();
-      renderCategories();
-      renderAdminCategories();
-      showToast(cat.imageUrl ? "✅ تم تحديث صورة القسم" : "تمت إزالة صورة القسم");
-    }
 
     function editCategoryPrompt(catId) {
       const cat = appState.categories.find(c => c.id === catId);
@@ -3436,85 +2701,6 @@
       showToast("تم حذف الصنف");
     }
 
-    // =========================================================================
-    // إدارة مناطق التوصيل داخل لوحة التحكم
-    // =========================================================================
-    function renderAdminZonesTable() {
-      const q = (document.getElementById("adminZoneSearch").value || "").trim().toLowerCase();
-      const tbody = document.getElementById("adminZonesTableBody");
-      document.getElementById("adminZonesCount").textContent = appState.zones.length;
-
-      const list = appState.zones
-        .map((z, idx) => ({ ...z, idx }))
-        .filter(z => !q || z.name.toLowerCase().includes(q));
-
-      tbody.innerHTML = list.map(z => `
-        <tr>
-          <td>${z.idx + 1}</td>
-          <td><strong>${escapeHtml(z.name)}</strong></td>
-          <td style="font-weight:900;color:#16a34a;">${formatMoney(z.price)} ج.م</td>
-          <td style="white-space:nowrap;">
-            <button type="button" class="btn btn-amber" style="padding:3px 8px;font-size:11px;" onclick="editAdminZone(${z.idx})">تعديل</button>
-            <button type="button" class="btn btn-danger" style="padding:3px 8px;font-size:11px;" onclick="deleteAdminZone(${z.idx})">حذف</button>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    document.getElementById("adminZoneSearch").addEventListener("input", renderAdminZonesTable);
-
-    function editAdminZone(idx) {
-      const z = appState.zones[idx];
-      if (!z) return;
-      document.getElementById("editZoneIndex").value = idx;
-      document.getElementById("adminZoneName").value = z.name;
-      document.getElementById("adminZonePrice").value = z.price;
-      document.getElementById("adminZoneName").focus();
-    }
-
-    function resetAdminZoneForm() {
-      document.getElementById("editZoneIndex").value = "-1";
-      document.getElementById("adminZoneName").value = "";
-      document.getElementById("adminZonePrice").value = "";
-    }
-
-    document.getElementById("resetZoneFormBtn").addEventListener("click", resetAdminZoneForm);
-
-    document.getElementById("saveZoneBtn").addEventListener("click", () => {
-      const idx = Number(document.getElementById("editZoneIndex").value);
-      const name = document.getElementById("adminZoneName").value.trim();
-      const price = parseFloat(document.getElementById("adminZonePrice").value);
-
-      if (!name || isNaN(price) || price < 0) {
-        return showToast("⚠️ يرجى إدخال اسم المنطقة وسعر خدمة التوصيل", true);
-      }
-
-      if (idx >= 0 && appState.zones[idx]) {
-        appState.zones[idx] = { name, price };
-        showToast("✅ تم تعديل المنطقة");
-      } else {
-        appState.zones.unshift({ name, price });
-        showToast("✅ تم إضافة المنطقة");
-      }
-
-      saveState();
-      resetAdminZoneForm();
-      renderAdminZonesTable();
-      renderDeliveryZonesSelect(document.getElementById("zoneFilterInput").value);
-      renderReceipt();
-    });
-
-    function deleteAdminZone(idx) {
-      if (!confirm("هل تريد حذف هذه المنطقة؟")) return;
-      appState.zones.splice(idx, 1);
-      if (selectedZoneIndex === idx) selectedZoneIndex = -1;
-      saveState();
-      renderAdminZonesTable();
-      renderDeliveryZonesSelect(document.getElementById("zoneFilterInput").value);
-      renderReceipt();
-      showToast("تم حذف المنطقة");
-    }
-
     // Settings Tab
     function loadAdminSettingsForm() {
       const s = appState.settings;
@@ -3524,8 +2710,6 @@
       document.getElementById("setInstapay").value = s.instapayNumber;
       document.getElementById("setDeliveryFee").value = s.deliveryFee;
       document.getElementById("setDiscount").value = s.discount;
-      document.getElementById("setFacebookUrl").value = s.facebookUrl || "https://www.facebook.com";
-      document.getElementById("setInstagramUrl").value = s.instagramUrl || "https://www.instagram.com";
       document.getElementById("setStoreOpen").value = String(s.isOpen);
       document.getElementById("setAdminPin").value = s.adminPin;
     }
@@ -3541,8 +2725,6 @@
         instapayNumber: document.getElementById("setInstapay").value.trim() || "01151451784",
         deliveryFee: Math.max(0, Number(document.getElementById("setDeliveryFee").value || 0)),
         discount: Math.max(0, Number(document.getElementById("setDiscount").value || 0)),
-        facebookUrl: document.getElementById("setFacebookUrl").value.trim() || "https://www.facebook.com",
-        instagramUrl: document.getElementById("setInstagramUrl").value.trim() || "https://www.instagram.com",
         isOpen: document.getElementById("setStoreOpen").value === "true",
         adminPin: document.getElementById("setAdminPin").value.trim() || "1234"
       };
@@ -3558,55 +2740,30 @@
       const totalRev = orders.reduce((s, o) => s + Number(o.net || 0), 0);
       const cashRev = orders.filter(o => o.paymentMethod === "كاش عند الاستلام").reduce((s, o) => s + Number(o.net || 0), 0);
       const instaRev = orders.filter(o => o.paymentMethod === "تحويل إنستا باي").reduce((s, o) => s + Number(o.net || 0), 0);
-      const activeOrders = orders.filter(o => o.status && !["تم التسليم", "ملغي"].includes(o.status)).length;
-      const deliveredOrders = orders.filter(o => o.status === "تم التسليم").length;
-      const statusFilter = document.getElementById("orderStatusFilter")?.value || "الكل";
-      const filteredOrders = statusFilter === "الكل"
-        ? orders
-        : orders.filter(o => (o.status || "جديد") === statusFilter);
 
       document.getElementById("kpiTotalRevenue").textContent = `${formatMoney(totalRev)} ج.م`;
       document.getElementById("kpiOrderCount").textContent = orders.length;
       document.getElementById("kpiCashTotal").textContent = `${formatMoney(cashRev)} ج.م`;
       document.getElementById("kpiInstaTotal").textContent = `${formatMoney(instaRev)} ج.م`;
-      document.getElementById("kpiActiveOrders").textContent = activeOrders;
-      document.getElementById("kpiDeliveredOrders").textContent = deliveredOrders;
 
       const tbody = document.getElementById("adminOrdersTableBody");
-      if (!filteredOrders.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:20px;color:#64748b;">لا توجد طلبات مطابقة للحالة المحددة</td></tr>`;
+      if (!orders.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#64748b;">لا توجد طلبات مسجلة في الوردية الحالية</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filteredOrders.map(o => `
+      tbody.innerHTML = orders.map(o => `
         <tr>
           <td><strong>${escapeHtml(o.id)}</strong></td>
           <td>${escapeHtml(o.timeStr || "")}</td>
           <td>${escapeHtml(o.customerName)}<br><small style="color:#64748b;">${escapeHtml(o.customerPhone)}</small></td>
-          <td>${escapeHtml(o.orderType)}${o.zoneName ? `<br><small style="color:#16a34a;font-weight:800;">${escapeHtml(o.zoneName)}</small>` : ""}</td>
+          <td>${escapeHtml(o.orderType)}</td>
           <td>${escapeHtml(o.paymentMethod)}</td>
           <td style="max-width:220px;">${escapeHtml(o.itemsSummary)}</td>
           <td style="font-weight:900;color:#16a34a;">${formatMoney(o.net)} ج.م</td>
-          <td>
-            <select class="order-status-select" data-order-id="${escapeHtml(o.id)}" style="padding:6px;border:1px solid #cbd5e1;border-radius:7px;font-weight:800;width:135px;">
-              ${ORDER_STATUSES.map(status => `<option value="${status}" ${(o.status || "جديد") === status ? "selected" : ""}>${status}</option>`).join("")}
-            </select>
-          </td>
         </tr>
       `).join("");
     }
-
-    document.getElementById("orderStatusFilter").addEventListener("change", renderAdminOrders);
-    document.getElementById("adminOrdersTableBody").addEventListener("change", event => {
-      const select = event.target.closest(".order-status-select");
-      if (!select) return;
-      const order = appState.orders.find(o => o.id === select.dataset.orderId);
-      if (!order) return;
-      order.status = select.value;
-      saveState();
-      renderAdminOrders();
-      showToast(`تم تغيير حالة الطلب إلى: ${select.value}`);
-    });
 
     document.getElementById("resetDailyShiftBtn").addEventListener("click", () => {
       if (!confirm("هل أنت متأكد من تصفير الوردية ومسح جميع الطلبات المسجلة؟")) return;
@@ -3638,19 +2795,16 @@
             throw new Error("Invalid format");
           }
           appState = {
-            categories: imported.categories.map(c => ({ ...c, imageUrl: c.imageUrl || "" })),
+            categories: imported.categories,
             items: imported.items,
-            zones: Array.isArray(imported.zones) && imported.zones.length ? imported.zones : structuredClone(DEFAULT_DELIVERY_ZONES),
             settings: { ...DEFAULT_SETTINGS, ...(imported.settings || {}) },
             orders: Array.isArray(imported.orders) ? imported.orders : []
           };
           activeCategoryId = appState.categories[0]?.id || "";
-          selectedZoneIndex = -1;
           saveState();
           applyHeaderSettings();
           renderCategories();
           renderProducts();
-          renderDeliveryZonesSelect();
           renderReceipt();
           populateAdminDashboard();
           showToast("✅ تم استيراد النسخة الاحتياطية بنجاح");
@@ -3663,19 +2817,15 @@
     });
 
     document.getElementById("restoreDefaultMenuBtn").addEventListener("click", () => {
-      if (!confirm("سيتم استعادة المنيو والأسعار والمناطق الافتراضية من القائمة الأصلية. هل تريد المتابعة؟")) return;
+      if (!confirm("سيتم استعادة المنيو والأسعار الافتراضية من القائمة الأصلية. هل تريد المتابعة؟")) return;
       appState.categories = structuredClone(DEFAULT_CATEGORIES);
       appState.items = structuredClone(DEFAULT_ITEMS);
-      appState.zones = structuredClone(DEFAULT_DELIVERY_ZONES);
       activeCategoryId = appState.categories[0].id;
-      selectedZoneIndex = -1;
       saveState();
       renderCategories();
       renderProducts();
-      renderDeliveryZonesSelect();
-      renderReceipt();
       populateAdminDashboard();
-      showToast("♻️ تم استعادة المنيو والمناطق الافتراضية");
+      showToast("♻️ تم استعادة المنيو الافتراضي");
     });
 
     // =========================================================================
@@ -3700,7 +2850,7 @@
       const musicBtn = document.getElementById("musicToggleBtn");
       if (!bgMusic || !musicBtn) return;
 
-      bgMusic.volume = 0.25;
+      bgMusic.volume = 0.25; // مستوى صوت هادئ ومريح (25%)
       let userPausedManually = false;
 
       function updateMusicUi() {
@@ -3725,9 +2875,11 @@
         }
       }
 
+      // محاولة فورية عند فتح المنيو (تنجح في المتصفحات التي تسمح بذلك)
       window.addEventListener("DOMContentLoaded", playQuietMusic);
       window.addEventListener("load", playQuietMusic);
 
+      // تشغيل أوتوماتيكي فوري مع أول لمسة أو ضغطة يقوم بها العميل على المنيو
       const unlockEvents = ["pointerdown", "touchstart", "click", "keydown"];
       function handleFirstTouch() {
         if (bgMusic.paused && !userPausedManually) {
@@ -3740,6 +2892,7 @@
         document.addEventListener(evt, handleFirstTouch, { passive: true });
       });
 
+      // زر التشغيل والكتم اليدوي في الهيدر
       musicBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         if (bgMusic.paused) {
@@ -3762,7 +2915,6 @@
     applyHeaderSettings();
     renderCategories();
     renderProducts();
-    renderDeliveryZonesSelect();
     renderReceipt();
   </script>
 </body>
