@@ -1767,7 +1767,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: ADMIN PIN LOGIN ================= -->
+  <!-- ================= MODAL: ADMIN LOGIN ================= -->
   <div class="modal-overlay" id="adminLoginModal">
     <div class="modal-card" style="max-width:360px;">
       <div class="modal-header">
@@ -1776,13 +1776,17 @@
       </div>
       <div class="modal-body">
         <div class="input-group">
-          <label>أدخل الرقم السري (PIN) — الافتراضي: 1234</label>
-          <input type="password" id="adminPinInput" placeholder="••••" inputmode="numeric" style="text-align:center;font-size:18px;letter-spacing:4px;" />
+          <label for="adminEmailInput">البريد الإلكتروني</label>
+          <input type="email" id="adminEmailInput" autocomplete="username" dir="ltr" />
+        </div>
+        <div class="input-group">
+          <label for="adminPasswordInput">كلمة المرور</label>
+          <input type="password" id="adminPasswordInput" autocomplete="current-password" dir="ltr" />
         </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" onclick="closeModal('adminLoginModal')">إلغاء</button>
-        <button type="button" class="btn btn-primary" id="submitPinBtn">دخول</button>
+        <button type="button" class="btn btn-primary" id="submitAdminLoginBtn">دخول</button>
       </div>
     </div>
   </div>
@@ -1792,6 +1796,7 @@
     <div class="modal-card admin-wide">
       <div class="modal-header">
         <h3>⚙️ لوحة تحكم المالك — إدارة المنيو والمبيعات</h3>
+        <button type="button" class="btn btn-secondary" id="adminSignOutBtn">تسجيل الخروج</button>
         <button type="button" class="modal-close-btn" onclick="closeModal('adminDashboardModal')">✕</button>
       </div>
       <div class="modal-body">
@@ -1932,10 +1937,6 @@
                   <option value="false">مغلق مؤقتاً ❌</option>
                 </select>
               </div>
-              <div class="input-group">
-                <label>الرقم السري (PIN) للوحة التحكم</label>
-                <input type="text" id="setAdminPin" />
-              </div>
             </div>
             <div style="margin-top:12px;">
               <button type="button" class="btn btn-primary" id="saveSettingsBtn">💾 حفظ جميع الإعدادات</button>
@@ -1992,6 +1993,7 @@
 
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <h4 style="font-size:14px;font-weight:900;">🧾 سجل الطلبات المرسلة</h4>
+            <button type="button" class="btn btn-secondary" id="refreshOrdersBtn">🔄 تحديث الطلبات</button>
             <button type="button" class="btn btn-danger" id="resetDailyShiftBtn">🗑️ تصفير الوردية (مسح السجل)</button>
           </div>
 
@@ -2018,7 +2020,7 @@
           <div class="admin-box">
             <h4>💾 تصدير واستيراد البيانات (JSON)</h4>
             <p style="font-size:12.5px;color:#475569;margin-bottom:10px;">
-              يتم حفظ جميع تعديلات الأسعار والأقسام والإعدادات وسجل الطلبات محلياً في المتصفح (`localStorage`). يمكنك تصدير نسخة احتياطية أو استعادتها في أي وقت.
+              تُحفظ تعديلات المنيو والطلبات في قاعدة البيانات المشتركة بعد إعدادها. استيراد نسخة احتياطية يحدّث المنيو والإعدادات ولا يستبدل سجل الطلبات.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <button type="button" class="btn btn-primary" id="exportJsonBtn">⬇️ تصدير نسخة احتياطية (JSON)</button>
@@ -2090,6 +2092,7 @@
     <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg" />
   </audio>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // =========================================================================
     // إعداد رقم الواتساب الأساسي (صيغة دولية بدون +)
@@ -2100,6 +2103,9 @@
 
     const STORAGE_KEY = "baba_ali_pos_v1";
     const PUBLIC_MENU_URL = "https://sherifatef2-hash.github.io/Fffffff/";
+    const SUPABASE_URL = "https://bcuorssinabwttnindau.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_eNWzKet78fho7H2MjfuDuQ_3K6WMTNH";
+    const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) || null;
 
     // =========================================================================
     // البيانات الافتراضية الكاملة المستخرجة بدقة من المنيو وشاشة الكاشير
@@ -2404,14 +2410,15 @@
       deliveryFee: 25,
       deliveryZones: DEFAULT_DELIVERY_ZONES,
       discount: 0,
-      isOpen: true,
-      adminPin: "1234"
+      isOpen: true
     };
 
     // =========================================================================
     // حالة التطبيق (State Management)
     // =========================================================================
     let appState = loadState();
+    const initialLocalState = structuredClone(appState);
+    let isAdminSession = false;
     let activeCategoryId = appState.categories[0]?.id || "";
     let searchQuery = "";
     let orderType = "تيك أواي";
@@ -2444,14 +2451,13 @@
           return {
             categories,
             items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : structuredClone(DEFAULT_ITEMS),
-            settings: {
-              ...DEFAULT_SETTINGS,
+            settings: cleanSettings({
               ...(parsed.settings || {}),
               deliveryZones: Array.isArray(parsed.settings?.deliveryZones)
                 ? parsed.settings.deliveryZones
                 : structuredClone(DEFAULT_DELIVERY_ZONES)
-            },
-            orders: Array.isArray(parsed.orders) ? parsed.orders : []
+            }),
+            orders: []
           };
         }
       } catch (e) {
@@ -2467,9 +2473,115 @@
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...appState, orders: [] }));
       } catch (e) {
         showToast("تعذر الحفظ في المتصفح", true);
+      }
+      if (isAdminSession) {
+        persistSharedMenu().catch(error => {
+          console.error("Failed to save shared menu:", error);
+          showToast("تعذر حفظ التعديلات في المنيو المشترك", true);
+        });
+      }
+    }
+
+    function cleanSettings(settings) {
+      const { adminPin, ...publicSettings } = settings || {};
+      return { ...DEFAULT_SETTINGS, ...publicSettings };
+    }
+
+    function requireSupabaseClient() {
+      if (!supabaseClient) throw new Error("تعذر تحميل خدمة قاعدة البيانات");
+      return supabaseClient;
+    }
+
+    async function readSharedMenu() {
+      const { data, error } = await requireSupabaseClient()
+        .from("menu_state")
+        .select("categories,items,settings")
+        .eq("id", "baba-ali")
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    }
+
+    function hasSharedMenu(menu) {
+      return Array.isArray(menu?.categories) && menu.categories.length > 0 &&
+        Array.isArray(menu?.items) && menu.items.length > 0;
+    }
+
+    function applySharedMenu(menu) {
+      appState = {
+        categories: menu.categories,
+        items: menu.items,
+        settings: cleanSettings(menu.settings),
+        orders: appState.orders
+      };
+      activeCategoryId = appState.categories[0]?.id || "";
+      applyHeaderSettings();
+      renderCategories();
+      renderProducts();
+      renderReceipt();
+    }
+
+    async function persistSharedMenu() {
+      if (!isAdminSession) return;
+      const { error } = await requireSupabaseClient().from("menu_state").upsert({
+        id: "baba-ali",
+        categories: appState.categories,
+        items: appState.items,
+        settings: cleanSettings(appState.settings),
+        updated_at: new Date().toISOString()
+      });
+      if (error) throw error;
+    }
+
+    async function loadSharedOrders() {
+      const { data, error } = await requireSupabaseClient()
+        .from("orders")
+        .select("payload")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      appState.orders = (data || []).map(row => row.payload);
+      renderAdminOrders();
+    }
+
+    async function checkAdminAccess() {
+      const { data, error } = await requireSupabaseClient().rpc("is_menu_admin");
+      if (error) throw error;
+      return data === true;
+    }
+
+    async function initializeSharedMenu() {
+      try {
+        const menu = await readSharedMenu();
+        if (hasSharedMenu(menu)) {
+          applySharedMenu(menu);
+        } else {
+          applySharedMenu({
+            categories: DEFAULT_CATEGORIES,
+            items: DEFAULT_ITEMS,
+            settings: DEFAULT_SETTINGS
+          });
+        }
+
+        const { data: sessionData, error: sessionError } = await requireSupabaseClient().auth.getSession();
+        if (sessionError) throw sessionError;
+        if (sessionData.session && await checkAdminAccess()) {
+          isAdminSession = true;
+          if (!hasSharedMenu(menu)) {
+            appState = structuredClone(initialLocalState);
+            await persistSharedMenu();
+            applyHeaderSettings();
+            renderCategories();
+            renderProducts();
+            renderReceipt();
+          }
+          await loadSharedOrders();
+        }
+      } catch (error) {
+        console.error("Failed to initialize shared menu:", error);
+        showToast("تعذر الاتصال بالمنيو المشترك؛ تحقق من إعداد قاعدة البيانات", true);
       }
     }
 
@@ -2928,7 +3040,7 @@
       }
     });
 
-    document.getElementById("whatsappCheckoutBtn").addEventListener("click", () => {
+    document.getElementById("whatsappCheckoutBtn").addEventListener("click", async () => {
       if (!appState.settings.isOpen) {
         showToast("⚠️ عذراً، المطعم مغلق مؤقتاً لاستقبال الطلبات الآن", true);
         return;
@@ -2988,8 +3100,23 @@
         discount: totals.discount,
         net: totals.net
       };
-      appState.orders.unshift(orderRecord);
-      saveState();
+      if (!supabaseClient) {
+        showToast("تعذر تحميل خدمة تسجيل الطلبات؛ سيتم فتح واتساب لإرساله", true);
+      } else {
+        supabaseClient.from("orders").insert({ payload: orderRecord })
+        .then(({ error }) => {
+          if (error) throw error;
+          if (isAdminSession) {
+            appState.orders.unshift(orderRecord);
+            renderAdminOrders();
+          }
+          showToast("تم حفظ الطلب في السجل المشترك");
+        })
+        .catch(error => {
+          console.error("Failed to save shared order:", error);
+          showToast("تعذر تسجيل الطلب في سجل المطعم؛ تأكد من إعداد قاعدة البيانات", true);
+        });
+      }
 
       // بناء رسالة الواتساب المنسقة
       let msg = `*🧾 طلب جديد - ${appState.settings.storeName}*\n`;
@@ -3032,7 +3159,7 @@
 
       const url = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
       window.open(url, "_blank");
-      showToast("🚀 تم تسجيل الطلب وفتح واتساب للإرسال");
+      showToast("🚀 تم تجهيز الطلب وفتح واتساب للإرسال");
     });
 
     // =========================================================================
@@ -3064,25 +3191,83 @@
     }
 
     document.getElementById("openAdminLoginBtn").addEventListener("click", () => {
-      document.getElementById("adminPinInput").value = "";
+      if (isAdminSession) {
+        populateAdminDashboard();
+        openModal("adminDashboardModal");
+        return;
+      }
+      document.getElementById("adminEmailInput").value = "";
+      document.getElementById("adminPasswordInput").value = "";
       openModal("adminLoginModal");
-      setTimeout(() => document.getElementById("adminPinInput").focus(), 100);
+      setTimeout(() => document.getElementById("adminEmailInput").focus(), 100);
     });
 
-    function verifyAdminPin() {
-      const entered = document.getElementById("adminPinInput").value.trim();
-      if (entered === String(appState.settings.adminPin || "1234")) {
+    async function signInAdmin() {
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const password = document.getElementById("adminPasswordInput").value;
+      const button = document.getElementById("submitAdminLoginBtn");
+      if (!email || !password) {
+        showToast("أدخل البريد الإلكتروني وكلمة المرور", true);
+        return;
+      }
+      button.disabled = true;
+      try {
+        const { error: signInError } = await requireSupabaseClient().auth.signInWithPassword({ email, password });
+        if (signInError) throw signInError;
+        if (!await checkAdminAccess()) {
+          await supabaseClient.auth.signOut();
+          throw new Error("هذا الحساب غير مصرح له بإدارة المنيو");
+        }
+        isAdminSession = true;
+        const menu = await readSharedMenu();
+        if (!hasSharedMenu(menu)) {
+          appState = structuredClone(initialLocalState);
+          await persistSharedMenu();
+          applyHeaderSettings();
+          renderCategories();
+          renderProducts();
+          renderReceipt();
+        } else {
+          applySharedMenu(menu);
+        }
+        await loadSharedOrders();
         closeModal("adminLoginModal");
         populateAdminDashboard();
         openModal("adminDashboardModal");
-      } else {
-        showToast("❌ الرقم السري غير صحيح", true);
+      } catch (error) {
+        isAdminSession = false;
+        if (supabaseClient) {
+          const { error: signOutError } = await supabaseClient.auth.signOut();
+          if (signOutError) console.error("Could not clear failed admin session:", signOutError);
+        }
+        console.error("Admin sign-in failed:", error);
+        showToast(error.message || "تعذر تسجيل الدخول للإدارة", true);
+      } finally {
+        button.disabled = false;
       }
     }
 
-    document.getElementById("submitPinBtn").addEventListener("click", verifyAdminPin);
-    document.getElementById("adminPinInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") verifyAdminPin();
+    document.getElementById("submitAdminLoginBtn").addEventListener("click", signInAdmin);
+    document.getElementById("adminPasswordInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") signInAdmin();
+    });
+
+    document.getElementById("adminSignOutBtn").addEventListener("click", async () => {
+      if (!supabaseClient) {
+        showToast("تعذر تحميل خدمة المصادقة", true);
+        return;
+      }
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) {
+        console.error("Admin sign-out failed:", error);
+        showToast("تعذر تسجيل الخروج", true);
+        return;
+      }
+      isAdminSession = false;
+      appState.orders = [];
+      renderAdminOrders();
+      closeModal("adminDashboardModal");
+      showToast("تم تسجيل الخروج من لوحة الإدارة");
     });
 
     // Admin Tabs
@@ -3461,7 +3646,6 @@
       document.getElementById("setInstapay").value = s.instapayNumber;
       document.getElementById("setDiscount").value = s.discount;
       document.getElementById("setStoreOpen").value = String(s.isOpen);
-      document.getElementById("setAdminPin").value = s.adminPin;
     }
 
     function renderAdminDeliveryZones() {
@@ -3561,8 +3745,7 @@
         whatsappNumber: wa || WHATSAPP_NUMBER,
         instapayNumber: document.getElementById("setInstapay").value.trim() || "01151451784",
         discount: Math.max(0, Number(document.getElementById("setDiscount").value || 0)),
-        isOpen: document.getElementById("setStoreOpen").value === "true",
-        adminPin: document.getElementById("setAdminPin").value.trim() || "1234"
+        isOpen: document.getElementById("setStoreOpen").value === "true"
       };
       saveState();
       applyHeaderSettings();
@@ -3605,12 +3788,31 @@
       `).join("");
     }
 
-    document.getElementById("resetDailyShiftBtn").addEventListener("click", () => {
+    document.getElementById("refreshOrdersBtn").addEventListener("click", async () => {
+      try {
+        await loadSharedOrders();
+        showToast("تم تحديث سجل الطلبات");
+      } catch (error) {
+        console.error("Failed to refresh shared orders:", error);
+        showToast("تعذر تحديث سجل الطلبات", true);
+      }
+    });
+
+    document.getElementById("resetDailyShiftBtn").addEventListener("click", async () => {
       if (!confirm("هل أنت متأكد من تصفير الوردية ومسح جميع الطلبات المسجلة؟")) return;
-      appState.orders = [];
-      saveState();
-      renderAdminOrders();
-      showToast("تم تصفير الوردية");
+      try {
+        const { error } = await supabaseClient
+          .from("orders")
+          .delete()
+          .gte("created_at", "1970-01-01T00:00:00Z");
+        if (error) throw error;
+        appState.orders = [];
+        renderAdminOrders();
+        showToast("تم تصفير الوردية");
+      } catch (error) {
+        console.error("Failed to clear shared orders:", error);
+        showToast("تعذر تصفير سجل الطلبات المشترك", true);
+      }
     });
 
     // Backup & Restore Tab
@@ -3639,12 +3841,12 @@
             items: imported.items,
             settings: {
               ...DEFAULT_SETTINGS,
-              ...(imported.settings || {}),
+              ...cleanSettings(imported.settings),
               deliveryZones: Array.isArray(imported.settings?.deliveryZones)
                 ? imported.settings.deliveryZones
                 : structuredClone(DEFAULT_DELIVERY_ZONES)
             },
-            orders: Array.isArray(imported.orders) ? imported.orders : []
+            orders: appState.orders
           };
           activeCategoryId = appState.categories[0]?.id || "";
           saveState();
@@ -3653,7 +3855,7 @@
           renderProducts();
           renderReceipt();
           populateAdminDashboard();
-          showToast("✅ تم استيراد النسخة الاحتياطية بنجاح");
+          showToast("✅ تم استيراد المنيو والإعدادات دون تغيير سجل الطلبات");
         } catch {
           showToast("❌ ملف غير صالح", true);
         }
@@ -3762,6 +3964,7 @@
     renderCategories();
     renderProducts();
     renderReceipt();
+    initializeSharedMenu();
   </script>
 </body>
 </html>
