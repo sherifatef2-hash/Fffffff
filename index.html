@@ -2069,21 +2069,21 @@
     // البيانات الافتراضية الكاملة المستخرجة بدقة من المنيو وشاشة الكاشير
     // =========================================================================
     const DEFAULT_CATEGORIES = [
-      { id: "cat_fetir_savory", name: "فطير حادق", image: "assets/categories/fetir-savory.svg" },
-      { id: "cat_pizza", name: "البيتزا", image: "assets/categories/pizza.svg" },
-      { id: "cat_pasta", name: "مكرونات", image: "assets/categories/pasta.svg" },
-      { id: "cat_fetir_sweet", name: "فطير حلو", image: "assets/categories/fetir-sweet.svg" },
-      { id: "cat_fetir_wich", name: "فطير ويتش", image: "assets/categories/fetir-swich.svg" },
-      { id: "cat_mshaltet", name: "فطير مشلتت", image: "assets/categories/mshaltet.svg" },
-      { id: "cat_crepe_savory", name: "كريب حادق", image: "assets/categories/crepe-savory.svg" },
-      { id: "cat_crepe_sweet", name: "كريب حلو", image: "assets/categories/crepe-sweet.svg" },
-      { id: "cat_sandwiches", name: "سندوتشات", image: "assets/categories/sandwich.svg" },
-      { id: "cat_broast_meals", name: "وجبات البروست", image: "assets/categories/broast-meals.svg" },
-      { id: "cat_broast_sand", name: "سندوتشات البروست", image: "assets/categories/broast-sand.svg" },
-      { id: "cat_appetizers", name: "مقبلات وسلطات", image: "assets/categories/appetizers.svg" },
-      { id: "cat_add_pizza", name: "إضافات فطير وبيتزا", image: "assets/categories/add-pizza.svg" },
-      { id: "cat_add_other", name: "إضافات كريب وبروست", image: "assets/categories/add-other.svg" },
-      { id: "cat_drinks", name: "المشروبات", image: "assets/categories/drinks.svg" }
+      { id: "cat_fetir_savory", name: "فطير حادق", image: "https://i.ibb.co/7tdCZqmX/IMG-5932.jpg" },
+      { id: "cat_pizza", name: "البيتزا", image: "https://i.ibb.co/6RKd9VrF/IMG-5930.jpg" },
+      { id: "cat_pasta", name: "مكرونات", image: "https://i.ibb.co/pjvMJnGc/IMG-5931.jpg" },
+      { id: "cat_fetir_sweet", name: "فطير حلو", image: "https://i.ibb.co/SX39rckQ/IMG-5933.jpg" },
+      { id: "cat_fetir_wich", name: "فطير ويتش", image: "https://i.ibb.co/jPjLBPt9/IMG-5926.jpg" },
+      { id: "cat_mshaltet", name: "فطير مشلتت", image: "https://i.ibb.co/zHV1jtbc/IMG-5480.jpg" },
+      { id: "cat_crepe_savory", name: "كريب حادق", image: "https://i.ibb.co/JwzdcXhZ/IMG-6037.jpg" },
+      { id: "cat_crepe_sweet", name: "كريب حلو", image: "https://i.ibb.co/Cs1xzpQk/IMG-5922.jpg" },
+      { id: "cat_sandwiches", name: "سندوتشات", image: "https://i.ibb.co/3YC4cMKs/IMG-5921.jpg" },
+      { id: "cat_broast_meals", name: "وجبات البروست", image: "https://i.ibb.co/2701rmNR/IMG-5919.jpg" },
+      { id: "cat_broast_sand", name: "سندوتشات البروست", image: "https://i.ibb.co/23ySLzM0/IMG-5925.jpg" },
+      { id: "cat_appetizers", name: "مقبلات وسلطات", image: "https://i.ibb.co/Kzhcjq1k/IMG-5923.jpg" },
+      { id: "cat_add_pizza", name: "إضافات فطير وبيتزا", image: "https://i.ibb.co/6RKd9VrF/IMG-5930.jpg" },
+      { id: "cat_add_other", name: "إضافات كريب وبروست", image: "https://i.ibb.co/2701rmNR/IMG-5919.jpg" },
+      { id: "cat_drinks", name: "المشروبات", image: "https://i.ibb.co/GfxT3M8r/IMG-5920.jpg" }
     ];
 
     const DEFAULT_ITEMS = [
@@ -2397,7 +2397,11 @@
             : structuredClone(DEFAULT_CATEGORIES);
           const categories = savedCategories.map(cat => {
             const defaultCategory = DEFAULT_CATEGORIES.find(item => item.id === cat.id);
-            return defaultCategory && !cat.image
+            return defaultCategory && (
+              typeof cat.image !== "string" ||
+              !cat.image ||
+              cat.image.startsWith("assets/categories/")
+            )
               ? { ...cat, image: defaultCategory.image }
               : cat;
           });
